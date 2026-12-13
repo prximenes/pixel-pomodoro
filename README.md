@@ -1,12 +1,14 @@
 # 🍅 Pixel Pomodoro
 
-Um aplicativo **Pomodoro em estilo pixel art** feito em **HTML, CSS e JavaScript puros** (sem frameworks e sem etapa de build), com rádio lo-fi/ambiente **100% livre de direitos autorais** sintetizada em tempo real via Web Audio API, cena animada em `<canvas>`, mini-game na pausa (**Cat Runner**) com suporte a ranking local ou global e 4 temas visuais (incluindo tema de Natal 🎄).
+🇺🇸 **English** | 🇧🇷 [Português](README.pt-BR.md)
 
-🌐 **Demo ao vivo:** [https://study.pedrorafael.dev](https://study.pedrorafael.dev)
+A **pixel-art Pomodoro app** built with **vanilla HTML, CSS, and JavaScript** (zero frameworks, zero build step), featuring a **100% copyright-free** procedural lo-fi & ambient radio synthesized live via the Web Audio API, an animated `<canvas>` study scene, a break-time mini-game (**Cat Runner**) with optional local/global leaderboard, and 4 visual themes (including a seasonal Christmas theme 🎄).
+
+🌐 **Live Demo:** [https://study.pedrorafael.dev](https://study.pedrorafael.dev)
 
 ---
 
-## Como rodar localmente
+## Running Locally
 
 ```bash
 git clone https://github.com/prximenes/pixel-pomodoro.git
@@ -14,83 +16,87 @@ cd pixel-pomodoro
 python3 -m http.server 8000
 ```
 
-Acesse `http://localhost:8000` no navegador.
+Then open `http://localhost:8000` in your browser.
 
 ---
 
-## Ranking Global (Opcional)
+## Global Leaderboard (Optional)
 
-Por padrão, o ranking do mini-game funciona em modo **LOCAL** (`localStorage`), sem precisar de nenhum backend.
+Out of the box, the mini-game leaderboard runs in **LOCAL** mode (`localStorage`) with no backend required.
 
-Se quiser conectar um **Ranking Global** compartilhado entre visitantes, basta apontar `RANKING_API_URL` em `ranking.js` para qualquer endpoint REST de sua preferência (algumas sugestões gratuitas: **Cloudflare Workers + KV/D1**, **Supabase**, **Firebase Realtime Database/Firestore** ou um servidor próprio) seguindo o contrato:
+If you want to enable a shared **GLOBAL** leaderboard across visitors, set `RANKING_API_URL` in `ranking.js` to any REST endpoint of your choice (some free options: **Cloudflare Workers + KV/D1**, **Supabase**, **Firebase Realtime Database/Firestore**, or your own server) implementing this simple JSON contract:
 
-- `GET` → retorna `{ "ok": true, "entries": [{ "name": "Nome", "score": 120, "date": "YYYY-MM-DD" }] }`
-- `POST` → recebe `{ "name": "Nome", "score": 120 }` e retorna `{ "ok": true, "entries": [...] }` atualizado
+- `GET` → returns `{ "ok": true, "entries": [{ "name": "Player", "score": 120, "date": "YYYY-MM-DD" }] }`
+- `POST` → accepts `{ "name": "Player", "score": 120 }` and returns the updated `{ "ok": true, "entries": [...] }`
 
 ---
 
-## 1. Estrutura de Arquivos
+## 1. File Structure
 
-| Arquivo | Responsabilidade |
+| File | Responsibility |
 | :--- | :--- |
-| `index.html` | Marcação semântica da interface: barra superior (temas e configurações), cena pixel art, painel do timer, rádio com 5 canais + mixer ambiente, lista de missões e modal de configurações. |
-| `styles.css` | Estilização pixel art com fontes retrô (`Press Start 2P` e `VT323`), botões táteis 8-bit, sliders customizados, responsividade e 3 temas via variáveis CSS (`data-theme`). |
-| `audio.js` | Motor de áudio procedural (`PixelRadioEngine`) baseado na **Web Audio API**: 5 estações geradas em tempo real, 3 camadas de ambiente independentes, alarme 8-bit e `AnalyserNode` para o equalizador. |
-| `scene.js` | Renderizador pixel art (`PixelSceneRenderer`) para dois `<canvas>`: a cena animada da mesa de estudos (`160×90`) e o equalizador de espectro (`128×28`). |
-| `app.js` | Controlador principal: máquina de estados do Pomodoro, contagem precisa sem atraso de aba, persistência em `localStorage`, gerenciador de missões, atalhos de teclado e integração entre UI, `audio.js` e `scene.js`. |
+| `index.html` | Semantic UI markup: top bar (themes & settings), pixel-art scene, timer panel, compact Top 3 break leaderboard, 5-channel radio + ambient mixer, focus task list, and modals. |
+| `styles.css` | Pixel-art styling with retro fonts (`Press Start 2P` and `VT323`), tactile 8-bit buttons, custom sliders, responsive layout, and 4 CSS-variable themes (`data-theme`). |
+| `audio.js` | Procedural audio engine (`PixelRadioEngine`) built on the **Web Audio API**: 5 real-time synthesized stations, 3 independent ambient layers, 8-bit alarm/game SFX, and an `AnalyserNode` for the equalizer. |
+| `scene.js` | Pixel-art renderer (`PixelSceneRenderer`) for two `<canvas>` elements: the animated study desk / Cat Runner mini-game (`160×90`) and the FFT spectrum equalizer (`128×28`). |
+| `ranking.js` | Leaderboard client (`PixelRankingClient`) supporting local (`localStorage`) and optional remote REST API persistence. |
+| `app.js` | Main controller: Pomodoro state machine, drift-free countdown, `localStorage` persistence, task checklist, keyboard shortcuts, and coordination between UI, `audio.js`, `scene.js`, and `ranking.js`. |
 
 ---
 
-## 2. Arquitetura e Fluxo de Dados
+## 2. Architecture & Data Flow
 
-Os scripts são carregados com `defer` na ordem `audio.js` → `scene.js` → `app.js`, cada um encapsulado em uma IIFE (`(() => { ... })()`) para evitar poluir o escopo global, expondo apenas `window.PixelRadioEngine`, `window.PIXEL_STATIONS` e `window.PixelSceneRenderer`.
+Scripts load with `defer` in the order `audio.js` → `scene.js` → `ranking.js` → `app.js`, each wrapped in an IIFE (`(() => { ... })()`) to avoid polluting the global scope, exposing only `window.PixelRadioEngine`, `window.PIXEL_STATIONS`, `window.PixelSceneRenderer`, and `window.PixelRankingClient`.
 
 ```text
-index.html (UI + Eventos)
+index.html (UI + Events)
         │
         ▼
      app.js  ───────────────────────────────► localStorage (config, stats, tasks, theme)
-    ├──► PixelRadioEngine (audio.js) ───────► Web Audio API (saída de som + FFT)
-    └──► PixelSceneRenderer (scene.js) ◄────┘ getSpectrum(16) para o equalizador
+    ├──► PixelRadioEngine (audio.js) ───────► Web Audio API (audio output + FFT)
+    ├──► PixelRankingClient (ranking.js) ───► localStorage / optional REST API
+    └──► PixelSceneRenderer (scene.js) ◄────┘ getSpectrum(16) for equalizer
 ```
 
 ---
 
-## 3. Motor do Timer e Estado (`app.js`)
+## 3. Timer Engine & State (`app.js`)
 
-### Contagem sem drift (troca de abas)
-Em vez de apenas decrementar `remainingSec--` a cada `setInterval` (que sofre *throttling* quando a aba fica em segundo plano), o timer armazena `endTimestamp = Date.now() + remainingSec * 1000` ao iniciar. A cada 250 ms, o tempo restante é recalculado por `(endTimestamp - Date.now()) / 1000`, mantendo precisão mesmo com a aba minimizada.
+### Drift-free countdown (tab switching)
+Instead of decrementing `remainingSec--` on every `setInterval` tick (which browsers throttle in background tabs), the timer stores `endTimestamp = Date.now() + remainingSec * 1000` on start and recalculates `(endTimestamp - Date.now()) / 1000` every 250 ms.
 
-### Modos e Ciclos
-- **Modos:** `focus` (padrão 25 min), `short` (5 min) e `long` (15 min).
-- **Ciclos:** ao concluir `focus`, `completedInCycle` é incrementado. Quando atinge `config.cyclesBeforeLong` (padrão `4`), o ciclo zera e entra em `long`; caso contrário, entra em `short`.
-- **Título da aba:** enquanto o timer está rodando, `document.title` exibe o contador ao vivo (ex.: `24:59 • Foco — Pixel Pomodoro`).
+### Modes & Cycles
+- **Modes:** `focus` (default 25 min), `short` (5 min), and `long` (15 min).
+- **Cycles:** completing `focus` increments `completedInCycle`. Once it reaches `config.cyclesBeforeLong` (default `4`), the cycle resets and transitions to `long`; otherwise it transitions to `short`.
+- **Tab title:** while running, `document.title` displays the live countdown (e.g., `24:59 • Foco — Pixel Pomodoro`).
 
-### Persistência (`localStorage`)
+### Persistence (`localStorage`)
 
-| Chave | Conteúdo |
+| Key | Contents |
 | :--- | :--- |
-| `pixel_pomodoro_cfg_v1` | Durações (`focusMin`, `shortMin`, `longMin`), `cyclesBeforeLong`, `autoStart`, `alarmSound`. |
-| `pixel_pomodoro_stats_v1` | `{ date: "YYYY-MM-DD", completedToday: number }` — reseta automaticamente ao mudar de dia. |
-| `pixel_pomodoro_tasks_v1` | Array de missões `{ id, text, done }`. |
-| `pixel_pomodoro_theme_v1` | Tema ativo (`"lofi-night"`, `"cafe-warm"` ou `"gameboy"`). |
+| `pixel_pomodoro_cfg_v1` | Durations (`focusMin`, `shortMin`, `longMin`), `cyclesBeforeLong`, `autoStart`, `alarmSound`. |
+| `pixel_pomodoro_stats_v1` | `{ date: "YYYY-MM-DD", completedToday: number }` — resets automatically on a new day. |
+| `pixel_pomodoro_tasks_v1` | Task array `{ id, text, done }`. |
+| `pixel_pomodoro_theme_v2` | Selected theme (`"lofi-night"`, `"cafe-warm"`, `"gameboy"`, or `"christmas"`). |
+| `pixel_pomodoro_hi_v1` | Personal high score for the Cat Runner mini-game. |
 
-### Atalhos de Teclado
-Desativados automaticamente quando o foco está em `<input>` ou `<textarea>`:
-- `Espaço` — Iniciar / Pausar timer
-- `R` — Resetar fase atual
-- `M` — Ligar / Desligar rádio
-- `Escape` — Fechar modal de configurações
+### Keyboard Shortcuts
+Automatically ignored while typing in `<input>` or `<textarea>`:
+- `Space` — Start / Pause timer
+- `R` — Reset current phase
+- `M` — Toggle radio on / off
+- `↑` / `W` — Start / Jump in the break mini-game
+- `Escape` — Close open modals
 
 ---
 
-## 4. Motor de Áudio Procedural (`audio.js`)
+## 4. Procedural Audio Engine (`audio.js`)
 
-Todo o áudio é sintetizado localmente via **Web Audio API**, garantindo **0% de direitos autorais**, funcionamento offline e zero dependência de streams externos.
+All audio is synthesized locally via the **Web Audio API**, guaranteeing **0% copyright**, offline support, and zero broken external streams.
 
-### Grafo de Áudio
+### Audio Graph
 ```text
-[Osciladores / Ruídos da Estação]
+[Station Oscillators / Noise]
         │
         ▼
     musicGain ──► musicFilter (Low-pass) ──┬──────────────────────────► masterGain ──► analyser ──► destination
@@ -98,69 +104,60 @@ Todo o áudio é sintetizado localmente via **Web Audio API**, garantindo **0% d
                                                     ▲               │
                                                     └─ delayFeedback┘
 
-[Camadas Ambiente: Chuva / Vinil / Ruído Marrom] ─────────────────────► masterGain
-[Alarme 8-bit (playAlarm)] ───────────────────────────────────────────► destination (toca mesmo com rádio desligada)
+[Ambient Layers: Rain / Vinyl / Brown Noise] ─────────────────────────► masterGain
+[8-bit Alarm & Mini-Game SFX] ────────────────────────────────────────► destination (plays even with radio off)
 ```
 
-### Scheduler Musical
-Para os canais musicais (`lofi`, `piano`, `chiptune`), um agendador (*lookahead scheduler*) roda a cada `45 ms` e agenda notas com `160 ms` de antecedência no relógio de alta precisão do `AudioContext` (`ctx.currentTime`), evitando engasgos de ritmo.
+### Music Scheduler
+Musical stations (`lofi`, `piano`, `chiptune`) use a lookahead scheduler ticking every `45 ms` and scheduling notes `160 ms` ahead on the high-precision `AudioContext` clock (`ctx.currentTime`).
 
-### Canais Disponíveis (`PIXEL_STATIONS`)
+### Available Stations (`PIXEL_STATIONS`)
 
-| ID | Canal | Técnica de Síntese |
+| ID | Station | Synthesis Approach |
 | :--- | :--- | :--- |
-| `lofi` | **CH 01 · Lo-Fi Chuva** | 75 BPM com *swing* leve nas semicolcheias; acordes jazz (`Fmaj7`, `Em7`, `Dm7`, `Cmaj7`) com timbre Rhodes (senoide + triângulo levemente desafinados), baixo senoidal e bateria suave (bumbo com queda de pitch, caixa e chimbal filtrados). |
-| `piano` | **CH 02 · Piano Noite** | 62 BPM sem bateria; pads senoidais sustentados + arpejos de piano filtrado (`Am9 → Fmaj7 → Cmaj7 → G`) com delay ambiente. |
-| `chiptune` | **CH 03 · 8-Bit Calmo** | 88 BPM; baixo em onda triangular + arpejos suaves em onda quadrada filtrada + melodia retrô. |
-| `nature` | **CH 04 · Fogueira** | Sem notas musicais; ruído marrom grave contínuo (brasa) + estalos aleatórios de ruído branco com filtro *bandpass* (`triggerFirePop`). |
-| `library` | **CH 05 · Biblioteca** | Sem notas musicais; *room tone* suave (ruído marrom + ar filtrado), tic-tac discreto de relógio de parede (1 Hz), folhear de páginas (`triggerPageTurn`) e traços leves de lápis no papel (`triggerPencilWrite`). |
+| `lofi` | **CH 01 · Lo-Fi Chuva** | 75 BPM with subtle 16th-note swing; jazz chords (`Fmaj7`, `Em7`, `Dm7`, `Cmaj7`) with a warm Rhodes voice (detuned sine + triangle), sine bass, and soft boom-bap drums. |
+| `piano` | **CH 02 · Piano Noite** | 62 BPM drumless; sustained sine pads + filtered felt-piano arpeggios (`Am9 → Fmaj7 → Cmaj7 → G`) with ambient tape delay. |
+| `chiptune` | **CH 03 · 8-Bit Calmo** | 88 BPM; warm triangle bass + low-passed square arpeggios + cozy retro melody. |
+| `nature` | **CH 04 · Fogueira** | Non-musical; low-passed brown noise embers + randomized bandpass fire crackles (`triggerFirePop`). |
+| `library` | **CH 05 · Biblioteca** | Non-musical; soft room tone, subtle 1 Hz wooden wall-clock tick, sporadic page turns (`triggerPageTurn`), and light pencil strokes (`triggerPencilWrite`). |
 
-### Camadas Ambiente Independentes
-Ficam ativas em paralelo a qualquer estação enquanto a rádio está ligada:
-- **Chuva (`rain`):** ruído branco com filtros *bandpass* (1050 Hz) + *lowpass* (2200 Hz).
-- **Vinil (`vinyl`):** ruído *highpass* (2800 Hz) + estalos esporádicos (`triggerCrackle`).
-- **Ruído Marrom (`brown`):** buffer de ruído marrom integrado com filtro *lowpass* (340 Hz).
-
-### Como adicionar um novo canal
-1. Adicione o botão `<button class="pixel-btn station-btn" data-station="meu_canal">` na `.station-grid` em `index.html`.
-2. Registre o canal no objeto `STATIONS` em `audio.js`.
-3. Implemente a síntese:
-   - Se for **musical**, adicione um ramo em `scheduleStep()` e `getStepDuration()`.
-   - Se for **ambiente contínuo**, crie métodos `setup...()` / `teardown...()` e chame-os em `setStation()`, `start()` e `stop()`.
+### Independent Ambient Layers
+Run in parallel with any station while the radio is on:
+- **Rain (`rain`):** white noise through bandpass (1050 Hz) + lowpass (2200 Hz) filters.
+- **Vinyl (`vinyl`):** highpass hiss (2800 Hz) + sporadic dust crackles (`triggerCrackle`).
+- **Brown Noise (`brown`):** integrated brown noise buffer through a lowpass filter (340 Hz).
 
 ---
 
-## 5. Cena Pixel Art e Equalizador (`scene.js`)
+## 5. Pixel-Art Scene, Mini-Game & Equalizer (`scene.js`)
 
-- **Canvas da Cena (`#pixelScene`, `160×90`):** desenhado em baixa resolução com `ctx.imageSmoothingEnabled = false` e ampliado via CSS (`image-rendering: pixelated`) para manter pixels nítidos. Atualiza em ~9 FPS (`110 ms` por quadro) para dar ritmo clássico de animação 8-bit.
-- **Reatividade ao Estado (`scene.setState(...)`):**
-  - `theme`: troca toda a paleta de cores (`PALETTES["lofi-night" | "cafe-warm" | "gameboy"]`).
-  - `mode`: em foco exibe a mesa de estudos completa; em pausa (`short`/`long`), o cenário vira um **mini-game estilo Chrome Dino** com o gatinho correndo pela mesa e pulando xícaras, pilhas de livros e vasinhos (clique/toque no canvas ou `↑`/`W`, com recorde salvo em `pixel_pomodoro_hi_v1` e efeitos sonoros 8-bit).
-  - `isRunning`: alterna o cursor piscante no monitor durante o foco.
-  - `radioPlaying`: acende o LED do rádio na mesa e faz notas musicais subirem.
-  - `rainLevel`: desenha gotas de chuva caindo na janela proporcionalmente ao slider de chuva.
-- **Equalizador (`#eqCanvas`, `128×28`):** lê 16 bandas de frequência do `AnalyserNode` via `radio.getSpectrum(16)` e desenha barras segmentadas em blocos de 3 px.
-
----
-
-## 6. Temas e Estilo Pixel Art (`styles.css`)
-
-Os 4 temas são controlados pelo atributo `data-theme` no `<html>`:
-- `lofi-night` (padrão) — tons índigo/violeta noturnos com acentos coral e amarelo.
-- `cafe-warm` — tons café/marrom quente com acentos terracota e dourado.
-- `gameboy` — paleta clássica de 4 tons de verde oliva (`#0f380f`, `#306230`, `#8bac0f`, `#9bbc0f`).
-- `christmas` — clima natalino em verde-pinheiro, vermelho e dourado, com neve na janela, pisca-pisca, mini árvore de Natal, gorro de Papai Noel no gatinho e caixas de presente no mini-game.
-
-O efeito 3D retrô dos painéis e botões usa `border` sólida + múltiplas `box-shadow` sem desfoque (`inset` para luz/sombra interna e deslocamento rígido para sombra projetada), com `transform: translateY(3px)` no estado `:active`.
+- **Scene Canvas (`#pixelScene`, `160×90`):** rendered at low resolution with `ctx.imageSmoothingEnabled = false` and scaled via CSS (`image-rendering: pixelated`) for razor-sharp pixels.
+- **State Reactivity (`scene.setState(...)`):**
+  - `theme`: switches the full pixel palette (`lofi-night`, `cafe-warm`, `gameboy`, `christmas`).
+  - `mode`: in Focus mode displays the cozy study desk; during Breaks (`short`/`long`), transforms into **Cat Runner** — an endless runner on the desk with progressive speed, tall book stacks, double obstacles, and flying paper airplanes (click/tap canvas or press `↑`/`W`).
+  - `isRunning`: toggles the blinking cursor on the retro monitor.
+  - `radioPlaying`: lights up the desk radio LED and floats musical notes.
+  - `rainLevel`: animates falling rain outside the window (or snowflakes in Christmas theme).
+- **Equalizer (`#eqCanvas`, `128×28`):** reads 16 FFT frequency bands from `AnalyserNode` via `radio.getSpectrum(16)`.
 
 ---
 
-## Desenvolvimento Assistido por IA
+## 6. Themes & Pixel-Art Styling (`styles.css`)
 
-Idealizado, dirigido, revisado e testado por **Pedro Rafael Ximenes**, com auxílio de Inteligência Artificial na implementação utilizando o modelo **Gemini 4 Neon**.
+4 themes controlled via `<html data-theme="...">`:
+- `lofi-night` — indigo/violet night desk with coral and amber accents.
+- `cafe-warm` — warm espresso/parchment tones with terracotta and gold accents.
+- `gameboy` — classic 4-tone olive green palette (`#0f380f`, `#306230`, `#8bac0f`, `#9bbc0f`).
+- `christmas` — pine green, crimson, and gold with falling snow, twinkling fairy lights, a mini Christmas tree, a Santa hat on the cat, and gift box obstacles (auto-selected from Dec 1 to Jan 6).
 
 ---
 
-## Licença
+## AI-Assisted Development
 
-Distribuído sob a licença **MIT**. Veja [`LICENSE`](LICENSE) para mais detalhes.
+Conceived, directed, reviewed, and tested by **Pedro Rafael Ximenes**, with AI-assisted implementation using the **Gemini 4 Neon** model.
+
+---
+
+## License
+
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
