@@ -157,7 +157,7 @@ O efeito 3D retrô dos painéis e botões usa `border` sólida + múltiplas `box
 
 ## Desenvolvimento Assistido por IA
 
-Este projeto foi desenvolvido com auxílio de Inteligência Artificial utilizando o **Google Antigravity** com o modelo **Gemini 4 Neon**, sob direção, revisão e testes humanos.
+Idealizado, dirigido, revisado e testado por **Pedro Rafael Ximenes**, com auxílio de Inteligência Artificial na implementação utilizando o modelo **Gemini 4 Neon**.
 
 ---
 
