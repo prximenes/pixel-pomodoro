@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261213d">
+  <link rel="stylesheet" href="styles.css?v=20261213f">
 </head>
 <body>
   <div class="pixel-bg-grid" aria-hidden="true"></div>
@@ -34,18 +34,54 @@
         </span>
         <div>
           <h1 class="brand-title">PIXEL POMODORO</h1>
-          <p class="brand-sub">Foco + Rádio Lo-Fi sem direitos autorais</p>
+          <p class="brand-sub" data-i18n="brandSub">Foco + Rádio Lo-Fi sem direitos autorais</p>
         </div>
       </div>
 
       <div class="top-actions">
-        <div class="theme-switcher" role="group" aria-label="Tema visual">
-          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="lofi-night" title="Noite Lo-Fi">NOITE</button>
-          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="cafe-warm" title="Café Quente">CAFÉ</button>
-          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="gameboy" title="Game Boy Clássico">8-BIT</button>
-          <button type="button" class="pixel-btn pixel-btn-sm is-active" data-theme-btn="christmas" title="Clima Natalino">NATAL</button>
+        <div class="lang-switcher" role="group" aria-label="Idioma / Language">
+          <button type="button" class="pixel-btn pixel-btn-sm lang-btn is-active" data-lang-btn="pt" title="Português (Brasil)">
+            <svg class="pixel-flag" viewBox="0 0 16 11" width="16" height="11" shape-rendering="crispEdges" aria-hidden="true">
+              <rect width="16" height="11" fill="#16a34a"/>
+              <rect x="7" y="1" width="2" height="9" fill="#facc15"/>
+              <rect x="5" y="2" width="6" height="7" fill="#facc15"/>
+              <rect x="3" y="3" width="10" height="5" fill="#facc15"/>
+              <rect x="2" y="4" width="12" height="3" fill="#facc15"/>
+              <rect x="6" y="3" width="4" height="5" fill="#1d4ed8"/>
+              <rect x="5" y="4" width="6" height="3" fill="#1d4ed8"/>
+              <rect x="5" y="5" width="6" height="1" fill="#f8fafc"/>
+            </svg>
+            <span>PT</span>
+          </button>
+          <button type="button" class="pixel-btn pixel-btn-sm lang-btn" data-lang-btn="en" title="English">
+            <svg class="pixel-flag" viewBox="0 0 16 11" width="16" height="11" shape-rendering="crispEdges" aria-hidden="true">
+              <rect width="16" height="11" fill="#f8fafc"/>
+              <rect y="0" width="16" height="1" fill="#dc2626"/>
+              <rect y="2" width="16" height="1" fill="#dc2626"/>
+              <rect y="4" width="16" height="1" fill="#dc2626"/>
+              <rect y="6" width="16" height="1" fill="#dc2626"/>
+              <rect y="8" width="16" height="1" fill="#dc2626"/>
+              <rect y="10" width="16" height="1" fill="#dc2626"/>
+              <rect width="7" height="6" fill="#1e3a8a"/>
+              <rect x="1" y="1" width="1" height="1" fill="#f8fafc"/>
+              <rect x="3" y="1" width="1" height="1" fill="#f8fafc"/>
+              <rect x="5" y="1" width="1" height="1" fill="#f8fafc"/>
+              <rect x="2" y="2" width="1" height="1" fill="#f8fafc"/>
+              <rect x="4" y="2" width="1" height="1" fill="#f8fafc"/>
+              <rect x="1" y="4" width="1" height="1" fill="#f8fafc"/>
+              <rect x="3" y="4" width="1" height="1" fill="#f8fafc"/>
+              <rect x="5" y="4" width="1" height="1" fill="#f8fafc"/>
+            </svg>
+            <span>EN</span>
+          </button>
         </div>
-        <button type="button" id="btnSettings" class="pixel-btn pixel-btn-sm" title="Configurações do timer">CONFIG</button>
+        <div class="theme-switcher" role="group" aria-label="Tema visual">
+          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="lofi-night" data-i18n="themeNight" title="Noite Lo-Fi">NOITE</button>
+          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="cafe-warm" data-i18n="themeCafe" title="Café Quente">CAFÉ</button>
+          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="gameboy" title="Game Boy Clássico">8-BIT</button>
+          <button type="button" class="pixel-btn pixel-btn-sm is-active" data-theme-btn="christmas" data-i18n="themeXmas" title="Clima Natalino">NATAL</button>
+        </div>
+        <button type="button" id="btnSettings" class="pixel-btn pixel-btn-sm" data-i18n="btnConfig" title="Configurações do timer">CONFIG</button>
       </div>
     </header>
 
@@ -68,9 +104,9 @@
         <!-- Timer Panel -->
         <div class="pixel-panel timer-card">
           <div class="mode-tabs" role="tablist" aria-label="Modo do Pomodoro">
-            <button type="button" class="pixel-btn mode-tab is-active" data-mode="focus" role="tab" aria-selected="true">FOCO</button>
-            <button type="button" class="pixel-btn mode-tab" data-mode="short" role="tab" aria-selected="false">PAUSA CURTA</button>
-            <button type="button" class="pixel-btn mode-tab" data-mode="long" role="tab" aria-selected="false">PAUSA LONGA</button>
+            <button type="button" class="pixel-btn mode-tab is-active" data-mode="focus" data-i18n="modeFocus" role="tab" aria-selected="true">FOCO</button>
+            <button type="button" class="pixel-btn mode-tab" data-mode="short" data-i18n="modeShort" role="tab" aria-selected="false">PAUSA CURTA</button>
+            <button type="button" class="pixel-btn mode-tab" data-mode="long" data-i18n="modeLong" role="tab" aria-selected="false">PAUSA LONGA</button>
           </div>
 
           <div class="timer-display-wrap">
@@ -82,13 +118,13 @@
 
           <div class="timer-controls">
             <button type="button" id="btnStartPause" class="pixel-btn pixel-btn-primary">▶ INICIAR</button>
-            <button type="button" id="btnReset" class="pixel-btn" title="Resetar (R)">↺ RESET</button>
-            <button type="button" id="btnSkip" class="pixel-btn" title="Avançar fase">⏭ PULAR</button>
+            <button type="button" id="btnReset" class="pixel-btn" data-i18n="btnReset" title="Resetar (R)">↺ RESET</button>
+            <button type="button" id="btnSkip" class="pixel-btn" data-i18n="btnSkip" title="Avançar fase">⏭ PULAR</button>
           </div>
 
           <div class="timer-footer">
-            <span class="stat-pill">HOJE: <strong id="todayCount">0</strong> POMODOROS</span>
-            <span class="shortcut-hint">[ESPAÇO] Play/Pause · [R] Reset · [M] Rádio</span>
+            <span class="stat-pill"><span data-i18n="todayLabel">HOJE:</span> <strong id="todayCount">0</strong> POMODOROS</span>
+            <span class="shortcut-hint" data-i18n="shortcutHint">[ESPAÇO] Play/Pause · [R] Reset · [M] Rádio</span>
           </div>
         </div>
 
@@ -98,7 +134,7 @@
             <h2 class="panel-title">🏆 TOP 3 · CAT RUNNER</h2>
             <div class="ranking-header-actions">
               <span id="rankingModeBadge" class="royalty-badge" title="Modo do ranking">LOCAL</span>
-              <button type="button" id="btnOpenRanking" class="pixel-btn pixel-btn-xs">VER TOP 10</button>
+              <button type="button" id="btnOpenRanking" class="pixel-btn pixel-btn-xs" data-i18n="btnViewTop10">VER TOP 10</button>
             </div>
           </div>
           <ol id="rankingList" class="ranking-list ranking-list-compact">
@@ -112,8 +148,8 @@
         <!-- Pixel Radio Deck -->
         <section class="pixel-panel radio-card" aria-label="Rádio de Concentração">
           <div class="panel-title-row">
-            <h2 class="panel-title">♫ RÁDIO FOCO</h2>
-            <span class="royalty-badge" title="Áudio sintetizado em tempo real no navegador, 100% livre de direitos autorais">CC0 · LIVRE</span>
+            <h2 class="panel-title" data-i18n="radioTitle">♫ RÁDIO FOCO</h2>
+            <span class="royalty-badge" data-i18n="cc0Badge" title="Áudio sintetizado em tempo real no navegador, 100% livre de direitos autorais">CC0 · LIVRE</span>
           </div>
 
           <div class="radio-screen">
@@ -130,23 +166,23 @@
           <div class="station-grid" role="group" aria-label="Estações da rádio">
             <button type="button" class="pixel-btn station-btn is-active" data-station="lofi">
               <span class="ch-tag">CH 01</span>
-              <span class="ch-name">LO-FI CHUVA</span>
+              <span class="ch-name" data-i18n="chLofi">LO-FI CHUVA</span>
             </button>
             <button type="button" class="pixel-btn station-btn" data-station="piano">
               <span class="ch-tag">CH 02</span>
-              <span class="ch-name">PIANO NOITE</span>
+              <span class="ch-name" data-i18n="chPiano">PIANO NOITE</span>
             </button>
             <button type="button" class="pixel-btn station-btn" data-station="chiptune">
               <span class="ch-tag">CH 03</span>
-              <span class="ch-name">8-BIT CALMO</span>
+              <span class="ch-name" data-i18n="chChip">8-BIT CALMO</span>
             </button>
             <button type="button" class="pixel-btn station-btn" data-station="nature">
               <span class="ch-tag">CH 04</span>
-              <span class="ch-name">FOGUEIRA</span>
+              <span class="ch-name" data-i18n="chNature">FOGUEIRA</span>
             </button>
             <button type="button" class="pixel-btn station-btn" data-station="library">
               <span class="ch-tag">CH 05</span>
-              <span class="ch-name">BIBLIOTECA</span>
+              <span class="ch-name" data-i18n="chLibrary">BIBLIOTECA</span>
             </button>
           </div>
 
@@ -161,24 +197,24 @@
 
           <!-- Ambient Mixer -->
           <div class="ambient-section">
-            <div class="ambient-header">CAMADAS AMBIENTE</div>
+            <div class="ambient-header" data-i18n="ambientHeader">CAMADAS AMBIENTE</div>
             <div class="ambient-list">
               <label class="ambient-row" for="ambRain">
-                <span class="ambient-name">🌧 CHUVA</span>
+                <span class="ambient-name" data-i18n="ambRain">🌧 CHUVA</span>
                 <input type="range" id="ambRain" min="0" max="100" value="35" class="pixel-range pixel-range-sm">
               </label>
               <label class="ambient-row" for="ambVinyl">
-                <span class="ambient-name">◉ VINIL</span>
+                <span class="ambient-name" data-i18n="ambVinyl">◉ VINIL</span>
                 <input type="range" id="ambVinyl" min="0" max="100" value="25" class="pixel-range pixel-range-sm">
               </label>
               <label class="ambient-row" for="ambBrown">
-                <span class="ambient-name">〰 RUÍDO</span>
+                <span class="ambient-name" data-i18n="ambBrown">〰 RUÍDO</span>
                 <input type="range" id="ambBrown" min="0" max="100" value="0" class="pixel-range pixel-range-sm">
               </label>
             </div>
           </div>
 
-          <p class="audio-note">
+          <p class="audio-note" data-i18n="audioNote">
             Todas as faixas e ambientes são gerados em tempo real via Web Audio API — 100% livres de direitos autorais, sem anúncios e funcionam até offline.
           </p>
         </section>
@@ -186,8 +222,8 @@
         <!-- Compact Focus Task List -->
         <section class="pixel-panel tasks-card" aria-label="Tarefas de Foco">
           <div class="panel-title-row">
-            <h2 class="panel-title">★ MISSÕES</h2>
-            <button type="button" id="btnClearDone" class="pixel-btn pixel-btn-xs" title="Limpar concluídas">LIMPAR</button>
+            <h2 class="panel-title" data-i18n="tasksTitle">★ MISSÕES</h2>
+            <button type="button" id="btnClearDone" class="pixel-btn pixel-btn-xs" data-i18n="btnClear" title="Limpar concluídas">LIMPAR</button>
           </div>
 
           <form id="taskForm" class="task-form">
@@ -202,12 +238,12 @@
 
     <footer class="site-footer">
       <div class="footer-links">
-        <a href="https://pedrorafael.dev/" class="footer-link">← Voltar ao site</a>
+        <a href="https://pedrorafael.dev/" class="footer-link" data-i18n="backToSite">← Voltar ao site</a>
         <span>•</span>
         <span>Pixel Pomodoro</span>
       </div>
       <p class="coffee-note">
-        ☕ Curtiu? Pague um cafezinho via Pix:
+        <span data-i18n="coffeePrefix">☕ Curtiu? Pague um cafezinho via Pix:</span>
         <span id="pixKey" class="pix-key" title="Clique para copiar">pix@pedrorafael.dev</span>
         <span id="pixFeedback" class="pix-feedback" aria-live="polite"></span>
       </p>
@@ -218,39 +254,39 @@
   <div id="settingsModal" class="modal-backdrop" hidden>
     <div class="pixel-panel modal-box" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="panel-title-row">
-        <h2 id="settingsTitle" class="panel-title">⚙ CONFIGURAÇÕES</h2>
+        <h2 id="settingsTitle" class="panel-title" data-i18n="settingsTitle">⚙ CONFIGURAÇÕES</h2>
         <button type="button" id="btnCloseSettings" class="pixel-btn pixel-btn-xs">X</button>
       </div>
 
       <form id="settingsForm" class="settings-form">
         <div class="setting-row">
-          <label for="cfgFocus">Foco (min)</label>
+          <label for="cfgFocus" data-i18n="cfgFocus">Foco (min)</label>
           <input type="number" id="cfgFocus" class="pixel-input pixel-input-num" min="1" max="120" value="25">
         </div>
         <div class="setting-row">
-          <label for="cfgShort">Pausa curta (min)</label>
+          <label for="cfgShort" data-i18n="cfgShort">Pausa curta (min)</label>
           <input type="number" id="cfgShort" class="pixel-input pixel-input-num" min="1" max="60" value="5">
         </div>
         <div class="setting-row">
-          <label for="cfgLong">Pausa longa (min)</label>
+          <label for="cfgLong" data-i18n="cfgLong">Pausa longa (min)</label>
           <input type="number" id="cfgLong" class="pixel-input pixel-input-num" min="1" max="90" value="15">
         </div>
         <div class="setting-row">
-          <label for="cfgCycles">Ciclos p/ pausa longa</label>
+          <label for="cfgCycles" data-i18n="cfgCycles">Ciclos p/ pausa longa</label>
           <input type="number" id="cfgCycles" class="pixel-input pixel-input-num" min="2" max="8" value="4">
         </div>
         <label class="setting-check">
           <input type="checkbox" id="cfgAutoStart">
-          <span>Iniciar próxima fase automaticamente</span>
+          <span data-i18n="cfgAutoStart">Iniciar próxima fase automaticamente</span>
         </label>
         <label class="setting-check">
           <input type="checkbox" id="cfgAlarmSound" checked>
-          <span>Tocar alarme 8-bit ao finalizar</span>
+          <span data-i18n="cfgAlarmSound">Tocar alarme 8-bit ao finalizar</span>
         </label>
 
         <div class="settings-actions">
-          <button type="button" id="btnTestAlarm" class="pixel-btn pixel-btn-sm">TESTAR ALARME</button>
-          <button type="submit" class="pixel-btn pixel-btn-primary pixel-btn-sm">SALVAR</button>
+          <button type="button" id="btnTestAlarm" class="pixel-btn pixel-btn-sm" data-i18n="btnTestAlarm">TESTAR ALARME</button>
+          <button type="submit" class="pixel-btn pixel-btn-primary pixel-btn-sm" data-i18n="btnSave">SALVAR</button>
         </div>
       </form>
     </div>
@@ -260,21 +296,21 @@
   <div id="recordModal" class="modal-backdrop" hidden>
     <div class="pixel-panel modal-box" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
       <div class="panel-title-row">
-        <h2 id="recordTitle" class="panel-title">🏆 NOVO RECORDE!</h2>
+        <h2 id="recordTitle" class="panel-title" data-i18n="recordTitle">🏆 NOVO RECORDE!</h2>
         <button type="button" id="btnCloseRecord" class="pixel-btn pixel-btn-xs">X</button>
       </div>
 
       <p class="record-score-line">
-        Você fez <strong id="recordScoreValue">0</strong> pontos e entrou no Top 10!
+        <span data-i18n="recordMade">Você fez</span> <strong id="recordScoreValue">0</strong> <span data-i18n="recordEntered">pontos e entrou no Top 10!</span>
       </p>
 
       <form id="recordForm" class="settings-form">
-        <label for="recordNameInput">Seu nome no ranking (até 14 caracteres):</label>
+        <label for="recordNameInput" data-i18n="recordNameLabel">Seu nome no ranking (até 14 caracteres):</label>
         <input type="text" id="recordNameInput" class="pixel-input" maxlength="14" placeholder="Ex: PEDRO" autocomplete="nickname" required>
         <p id="recordError" class="record-error" hidden></p>
         <div class="settings-actions">
-          <button type="button" id="btnSkipRecord" class="pixel-btn pixel-btn-sm">PULAR</button>
-          <button type="submit" id="btnSubmitRecord" class="pixel-btn pixel-btn-primary pixel-btn-sm">SALVAR</button>
+          <button type="button" id="btnSkipRecord" class="pixel-btn pixel-btn-sm" data-i18n="btnSkipRecord">PULAR</button>
+          <button type="submit" id="btnSubmitRecord" class="pixel-btn pixel-btn-primary pixel-btn-sm" data-i18n="btnSave">SALVAR</button>
         </div>
       </form>
     </div>
@@ -293,9 +329,9 @@
     </div>
   </div>
 
-  <script src="audio.js?v=20261213d" defer></script>
-  <script src="scene.js?v=20261213e" defer></script>
-  <script src="ranking.js?v=20261213d" defer></script>
-  <script src="app.js?v=20261213d" defer></script>
+  <script src="audio.js?v=20261213f" defer></script>
+  <script src="scene.js?v=20261213f" defer></script>
+  <script src="ranking.js?v=20261213f" defer></script>
+  <script src="app.js?v=20261213f" defer></script>
 </body>
 </html>

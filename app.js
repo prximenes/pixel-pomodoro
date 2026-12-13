@@ -6,6 +6,7 @@
     stats: "pixel_pomodoro_stats_v1",
     tasks: "pixel_pomodoro_tasks_v1",
     theme: "pixel_pomodoro_theme_v2",
+    lang: "pixel_pomodoro_lang_v1",
   };
 
   const DEFAULT_CONFIG = {
@@ -17,10 +18,157 @@
     alarmSound: true,
   };
 
-  const MODE_LABELS = {
-    focus: { badge: "● MODO FOCO", title: "Foco" },
-    short: { badge: "● PAUSA CURTA · MINI-GAME ↑", title: "Pausa Curta" },
-    long: { badge: "● PAUSA LONGA · MINI-GAME ↑", title: "Pausa Longa" },
+  const I18N = {
+    pt: {
+      pageTitle: "Pixel Pomodoro — Foco & Rádio Lo-Fi",
+      brandSub: "Foco + Rádio Lo-Fi sem direitos autorais",
+      themeNight: "NOITE",
+      themeCafe: "CAFÉ",
+      themeXmas: "NATAL",
+      btnConfig: "CONFIG",
+      modeFocus: "FOCO",
+      modeShort: "PAUSA CURTA",
+      modeLong: "PAUSA LONGA",
+      badgeFocus: "● MODO FOCO",
+      badgeShort: "● PAUSA CURTA · MINI-GAME ↑",
+      badgeLong: "● PAUSA LONGA · MINI-GAME ↑",
+      titleFocus: "Foco",
+      titleShort: "Pausa Curta",
+      titleLong: "Pausa Longa",
+      cycleWord: "CICLO",
+      btnStart: "▶ INICIAR",
+      btnPause: "❚❚ PAUSAR",
+      btnReset: "↺ RESET",
+      btnSkip: "⏭ PULAR",
+      todayLabel: "HOJE:",
+      shortcutHint: "[ESPAÇO] Play/Pause · [R] Reset · [M] Rádio",
+      btnViewTop10: "VER TOP 10",
+      rankingEmpty: "Jogue na Pausa para entrar no Top 10!",
+      rankingFullEmpty: "Nenhum recorde salvo ainda.",
+      rankingGlobalTitle: "Ranking global compartilhado entre todos os visitantes",
+      rankingLocalTitle: "Ranking salvo neste navegador",
+      radioTitle: "♫ RÁDIO FOCO",
+      cc0Badge: "CC0 · LIVRE",
+      radioIdleSub: "Clique em TOCAR para sintonizar",
+      btnRadioPlay: "▶ TOCAR RÁDIO",
+      btnRadioStop: "■ PARAR RÁDIO",
+      chLofi: "LO-FI CHUVA",
+      chPiano: "PIANO NOITE",
+      chChip: "8-BIT CALMO",
+      chNature: "FOGUEIRA",
+      chLibrary: "BIBLIOTECA",
+      stations: {
+        lofi: { title: "CH 01 · LO-FI CHUVA", subtitle: "Beats suaves + Rhodes jazz • 75 BPM" },
+        piano: { title: "CH 02 · PIANO NOITE", subtitle: "Piano ambiente + pads quentes • sem bateria" },
+        chiptune: { title: "CH 03 · 8-BIT CALMO", subtitle: "Chiptune nostálgico de estudo • 88 BPM" },
+        nature: { title: "CH 04 · FOGUEIRA", subtitle: "Fogueira crepitante + brisa • foco puro" },
+        library: { title: "CH 05 · BIBLIOTECA", subtitle: "Sala silenciosa + páginas, lápis e relógio" },
+      },
+      ambientHeader: "CAMADAS AMBIENTE",
+      ambRain: "🌧 CHUVA",
+      ambVinyl: "◉ VINIL",
+      ambBrown: "〰 RUÍDO",
+      audioNote:
+        "Todas as faixas e ambientes são gerados em tempo real via Web Audio API — 100% livres de direitos autorais, sem anúncios e funcionam até offline.",
+      tasksTitle: "★ MISSÕES",
+      btnClear: "LIMPAR",
+      taskPlaceholder: "Nova missão de foco...",
+      taskEmpty: "Adicione uma missão para focar!",
+      backToSite: "← Voltar ao site",
+      coffeePrefix: "☕ Curtiu? Pague um cafezinho via Pix:",
+      copiedText: "(copiado!)",
+      settingsTitle: "⚙ CONFIGURAÇÕES",
+      cfgFocus: "Foco (min)",
+      cfgShort: "Pausa curta (min)",
+      cfgLong: "Pausa longa (min)",
+      cfgCycles: "Ciclos p/ pausa longa",
+      cfgAutoStart: "Iniciar próxima fase automaticamente",
+      cfgAlarmSound: "Tocar alarme 8-bit ao finalizar",
+      btnTestAlarm: "TESTAR ALARME",
+      btnSave: "SALVAR",
+      btnSaving: "SALVANDO...",
+      recordTitle: "🏆 NOVO RECORDE!",
+      recordMade: "Você fez",
+      recordEntered: "pontos e entrou no Top 10!",
+      recordNameLabel: "Seu nome no ranking (até 14 caracteres):",
+      btnSkipRecord: "PULAR",
+      recordErrDefault: "Não foi possível salvar.",
+    },
+    en: {
+      pageTitle: "Pixel Pomodoro — Focus & Lo-Fi Radio",
+      brandSub: "Focus + Copyright-Free Lo-Fi Radio",
+      themeNight: "NIGHT",
+      themeCafe: "CAFE",
+      themeXmas: "XMAS",
+      btnConfig: "SETTINGS",
+      modeFocus: "FOCUS",
+      modeShort: "SHORT BREAK",
+      modeLong: "LONG BREAK",
+      badgeFocus: "● FOCUS MODE",
+      badgeShort: "● SHORT BREAK · MINI-GAME ↑",
+      badgeLong: "● LONG BREAK · MINI-GAME ↑",
+      titleFocus: "Focus",
+      titleShort: "Short Break",
+      titleLong: "Long Break",
+      cycleWord: "CYCLE",
+      btnStart: "▶ START",
+      btnPause: "❚❚ PAUSE",
+      btnReset: "↺ RESET",
+      btnSkip: "⏭ SKIP",
+      todayLabel: "TODAY:",
+      shortcutHint: "[SPACE] Play/Pause · [R] Reset · [M] Radio",
+      btnViewTop10: "VIEW TOP 10",
+      rankingEmpty: "Play during a Break to enter the Top 10!",
+      rankingFullEmpty: "No records saved yet.",
+      rankingGlobalTitle: "Global leaderboard shared across all visitors",
+      rankingLocalTitle: "Leaderboard saved in this browser",
+      radioTitle: "♫ FOCUS RADIO",
+      cc0Badge: "CC0 · FREE",
+      radioIdleSub: "Click PLAY RADIO to tune in",
+      btnRadioPlay: "▶ PLAY RADIO",
+      btnRadioStop: "■ STOP RADIO",
+      chLofi: "LO-FI RAIN",
+      chPiano: "NIGHT PIANO",
+      chChip: "CHILL 8-BIT",
+      chNature: "CAMPFIRE",
+      chLibrary: "LIBRARY",
+      stations: {
+        lofi: { title: "CH 01 · LO-FI RAIN", subtitle: "Chill beats + jazz Rhodes • 75 BPM" },
+        piano: { title: "CH 02 · NIGHT PIANO", subtitle: "Ambient piano + warm pads • drumless" },
+        chiptune: { title: "CH 03 · CHILL 8-BIT", subtitle: "Cozy retro study chiptune • 88 BPM" },
+        nature: { title: "CH 04 · CAMPFIRE", subtitle: "Crackling campfire + breeze • pure focus" },
+        library: { title: "CH 05 · LIBRARY", subtitle: "Quiet study hall + pages, pencil & clock" },
+      },
+      ambientHeader: "AMBIENT LAYERS",
+      ambRain: "🌧 RAIN",
+      ambVinyl: "◉ VINYL",
+      ambBrown: "〰 NOISE",
+      audioNote:
+        "All tracks and ambient sounds are synthesized live via the Web Audio API — 100% copyright-free, ad-free, and even work offline.",
+      tasksTitle: "★ QUESTS",
+      btnClear: "CLEAR",
+      taskPlaceholder: "New focus quest...",
+      taskEmpty: "Add a quest to focus on!",
+      backToSite: "← Back to site",
+      coffeePrefix: "☕ Enjoyed it? Buy me a coffee via Pix:",
+      copiedText: "(copied!)",
+      settingsTitle: "⚙ SETTINGS",
+      cfgFocus: "Focus (min)",
+      cfgShort: "Short break (min)",
+      cfgLong: "Long break (min)",
+      cfgCycles: "Cycles before long break",
+      cfgAutoStart: "Auto-start next phase",
+      cfgAlarmSound: "Play 8-bit alarm on completion",
+      btnTestAlarm: "TEST ALARM",
+      btnSave: "SAVE",
+      btnSaving: "SAVING...",
+      recordTitle: "🏆 NEW RECORD!",
+      recordMade: "You scored",
+      recordEntered: "points and made the Top 10!",
+      recordNameLabel: "Your leaderboard name (max 14 chars):",
+      btnSkipRecord: "SKIP",
+      recordErrDefault: "Could not save score.",
+    },
   };
 
   const TOMATO_SVG = `
@@ -85,8 +233,9 @@
     const tomatoRow = document.getElementById("tomatoRow");
     const todayCountEl = document.getElementById("todayCount");
 
-    // Theme elements
+    // Theme & Language elements
     const themeBtns = Array.from(document.querySelectorAll("[data-theme-btn]"));
+    const langBtns = Array.from(document.querySelectorAll("[data-lang-btn]"));
 
     // Radio elements
     const radioLed = document.getElementById("radioLed");
@@ -164,12 +313,54 @@
     let tasks = loadArray(STORAGE_KEYS.tasks);
 
     let mode = "focus"; // focus | short | long
+    let lang = "pt";
     let completedInCycle = 0;
     let totalDurationSec = config.focusMin * 60;
     let remainingSec = totalDurationSec;
     let isRunning = false;
     let endTimestamp = null;
     let tickInterval = null;
+
+    function t() {
+      return I18N[lang] || I18N.pt;
+    }
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem(STORAGE_KEYS.lang);
+      if (saved === "pt" || saved === "en") return saved;
+      const navLang = (navigator.languages && navigator.languages[0]) || navigator.language || "pt";
+      return navLang.toLowerCase().startsWith("pt") ? "pt" : "en";
+    }
+
+    function applyLanguage(newLang, persist = true) {
+      lang = newLang === "en" ? "en" : "pt";
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+      if (persist) {
+        localStorage.setItem(STORAGE_KEYS.lang, lang);
+      }
+      langBtns.forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.langBtn === lang);
+      });
+
+      const dict = t();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+      if (taskInput) taskInput.placeholder = dict.taskPlaceholder;
+      scene.setState({ lang });
+
+      updateTimerUI();
+      updateRadioUI();
+      renderTasks();
+      renderRanking(ranking.entries, ranking.mode);
+    }
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.langBtn, true));
+    });
 
     // --- Theme ---
     function getDefaultTheme() {
@@ -222,10 +413,19 @@
         tomatoRow.appendChild(span);
       }
       const displayCycle = Math.min(completedInCycle + 1, total);
-      cycleCounterText.textContent = `CICLO ${displayCycle} / ${total}`;
+      cycleCounterText.textContent = `${t().cycleWord} ${displayCycle} / ${total}`;
+    }
+
+    function getModeLabel(m) {
+      const dict = t();
+      if (m === "short") return { badge: dict.badgeShort, title: dict.titleShort };
+      if (m === "long") return { badge: dict.badgeLong, title: dict.titleLong };
+      return { badge: dict.badgeFocus, title: dict.titleFocus };
     }
 
     function updateTimerUI() {
+      const dict = t();
+      const mLabel = getModeLabel(mode);
       const formatted = formatTime(remainingSec);
       timerDisplay.textContent = formatted;
 
@@ -234,8 +434,8 @@
         : 0;
       progressFill.style.width = `${pct}%`;
 
-      btnStartPause.textContent = isRunning ? "❚❚ PAUSAR" : "▶ INICIAR";
-      sceneStatusBadge.textContent = MODE_LABELS[mode].badge;
+      btnStartPause.textContent = isRunning ? dict.btnPause : dict.btnStart;
+      sceneStatusBadge.textContent = mLabel.badge;
       todayCountEl.textContent = String(stats.completedToday);
 
       modeTabs.forEach((tab) => {
@@ -245,8 +445,8 @@
       });
 
       document.title = isRunning
-        ? `${formatted} • ${MODE_LABELS[mode].title} — Pixel Pomodoro`
-        : "Pixel Pomodoro — Foco & Rádio Lo-Fi";
+        ? `${formatted} • ${mLabel.title} — Pixel Pomodoro`
+        : dict.pageTitle;
 
       scene.setState({ mode, isRunning });
       pixelSceneCanvas.classList.toggle("is-playable", mode !== "focus");
@@ -357,13 +557,14 @@
 
     // --- Radio Controls ---
     function updateRadioUI() {
-      const st = window.PIXEL_STATIONS[radio.station];
+      const dict = t();
+      const st = dict.stations[radio.station] || window.PIXEL_STATIONS[radio.station];
       radioStationName.textContent = st.title;
       radioStationSub.textContent = radio.isPlaying
         ? st.subtitle
-        : "Clique em TOCAR para sintonizar";
+        : dict.radioIdleSub;
       radioLed.classList.toggle("is-on", radio.isPlaying);
-      btnRadioToggle.textContent = radio.isPlaying ? "■ PARAR RÁDIO" : "▶ TOCAR RÁDIO";
+      btnRadioToggle.textContent = radio.isPlaying ? dict.btnRadioStop : dict.btnRadioPlay;
 
       stationBtns.forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.station === radio.station);
@@ -420,7 +621,7 @@
       if (tasks.length === 0) {
         const li = document.createElement("li");
         li.className = "task-empty";
-        li.textContent = "Adicione uma missão para focar!";
+        li.textContent = t().taskEmpty;
         taskList.appendChild(li);
         return;
       }
@@ -494,7 +695,7 @@
           document.execCommand("copy");
           document.body.removeChild(ta);
         }
-        pixFeedbackEl.textContent = "(copiado!)";
+        pixFeedbackEl.textContent = t().copiedText;
         if (pixResetTimer) clearTimeout(pixResetTimer);
         pixResetTimer = window.setTimeout(() => {
           pixFeedbackEl.textContent = "";
@@ -547,22 +748,21 @@
     }
 
     function renderRanking(entries, rankingMode) {
+      const dict = t();
       rankingModeBadge.textContent = rankingMode === "global" ? "GLOBAL" : "LOCAL";
       rankingModeBadge.title =
-        rankingMode === "global"
-          ? "Ranking global compartilhado entre todos os visitantes"
-          : "Ranking salvo neste navegador (ative o Worker para modo Global)";
+        rankingMode === "global" ? dict.rankingGlobalTitle : dict.rankingLocalTitle;
 
       fillRankingList(
         rankingList,
         (entries || []).slice(0, 3),
-        "Jogue na Pausa para entrar no Top 10!"
+        dict.rankingEmpty
       );
       if (rankingFullList) {
         fillRankingList(
           rankingFullList,
           entries || [],
-          "Nenhum recorde salvo ainda."
+          dict.rankingFullEmpty
         );
       }
     }
@@ -592,7 +792,7 @@
       recordError.hidden = true;
       recordError.textContent = "";
       btnSubmitRecord.disabled = false;
-      btnSubmitRecord.textContent = "SALVAR";
+      btnSubmitRecord.textContent = t().btnSave;
       recordModal.hidden = false;
       window.setTimeout(() => recordNameInput.focus(), 40);
     }
@@ -622,7 +822,7 @@
       if (!name) return;
 
       btnSubmitRecord.disabled = true;
-      btnSubmitRecord.textContent = "SALVANDO...";
+      btnSubmitRecord.textContent = t().btnSaving;
       recordError.hidden = true;
 
       const result = await ranking.submitScore(name, pendingRecordScore);
@@ -630,10 +830,10 @@
         renderRanking(result.entries, result.mode);
         closeRecordModal();
       } else {
-        recordError.textContent = result.error || "Não foi possível salvar.";
+        recordError.textContent = result.error || t().recordErrDefault;
         recordError.hidden = false;
         btnSubmitRecord.disabled = false;
-        btnSubmitRecord.textContent = "SALVAR";
+        btnSubmitRecord.textContent = t().btnSave;
       }
     });
 
@@ -714,10 +914,7 @@
     });
 
     // Initial render
-    updateTimerUI();
-    updateRadioUI();
-    renderTasks();
-    renderRanking(ranking.entries, ranking.mode);
+    applyLanguage(detectInitialLang(), false);
     ranking.fetchRanking().then(({ entries, mode: rMode }) => renderRanking(entries, rMode));
     scene.start((bins) => radio.getSpectrum(bins));
   });

@@ -203,9 +203,26 @@ body {
   gap: 8px;
 }
 
-.theme-switcher {
+.theme-switcher,
+.lang-switcher {
   display: flex;
   gap: 6px;
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+}
+
+.pixel-flag {
+  display: block;
+  width: 16px;
+  height: 11px;
+  border: 1px solid var(--border);
+  image-rendering: pixelated;
+  flex-shrink: 0;
 }
 
 /* Pixel Buttons */

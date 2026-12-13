@@ -197,6 +197,7 @@
       this.state = {
         theme: "christmas",
         mode: "focus",
+        lang: "pt",
         isRunning: false,
         radioPlaying: false,
         rainLevel: 0.35,
@@ -817,8 +818,9 @@
       this.drawText(hiStr, 161 - hudW, 5, p.hudAccent);
 
       // Prompts
+      const isEn = this.state.lang === "en";
       if (g.status === "idle") {
-        const msg = "CLIQUE OU ^ P/ JOGAR";
+        const msg = isEn ? "CLICK OR ^ TO PLAY" : "CLIQUE OU ^ P/ JOGAR";
         const mw = this.measureText(msg) + 10;
         const mx = Math.floor((160 - mw) / 2);
         this.px(mx, 34, mw, 11, p.hudBg);
@@ -826,8 +828,8 @@
           this.drawText(msg, mx + 5, 37, p.hudText);
         }
       } else if (g.status === "gameover") {
-        const msg1 = "FIM DE JOGO!";
-        const msg2 = "CLIQUE OU ^ P/ JOGAR";
+        const msg1 = isEn ? "GAME OVER!" : "FIM DE JOGO!";
+        const msg2 = isEn ? "CLICK OR ^ TO RETRY" : "CLIQUE OU ^ P/ JOGAR";
         const w = Math.max(this.measureText(msg1), this.measureText(msg2)) + 12;
         const mx = Math.floor((160 - w) / 2);
         this.px(mx, 28, w, 20, p.hudBg);
