@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="christmas">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Pomodoro — Foco &amp; Rádio Lo-Fi</title>
+  <meta name="description" content="App de Pomodoro em estilo pixel art com rádio lo-fi e sons de concentração 100% livres de direitos autorais.">
+  <link rel="icon" type="image/svg+xml" href="https://pedrorafael.dev/assets/images/favicon.svg">
+  <link rel="shortcut icon" href="https://pedrorafael.dev/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261213d">
+</head>
+<body>
+  <div class="pixel-bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="pixel-panel top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges">
+            <rect x="6" y="1" width="4" height="2" fill="#4ade80"/>
+            <rect x="5" y="2" width="2" height="2" fill="#22c55e"/>
+            <rect x="9" y="2" width="2" height="2" fill="#22c55e"/>
+            <rect x="4" y="4" width="8" height="2" fill="#ef4444"/>
+            <rect x="2" y="6" width="12" height="6" fill="#ef4444"/>
+            <rect x="3" y="12" width="10" height="2" fill="#dc2626"/>
+            <rect x="5" y="14" width="6" height="1" fill="#991b1b"/>
+            <rect x="4" y="6" width="2" height="2" fill="#fca5a5"/>
+            <rect x="12" y="7" width="1" height="4" fill="#b91c1c"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">PIXEL POMODORO</h1>
+          <p class="brand-sub">Foco + Rádio Lo-Fi sem direitos autorais</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="theme-switcher" role="group" aria-label="Tema visual">
+          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="lofi-night" title="Noite Lo-Fi">NOITE</button>
+          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="cafe-warm" title="Café Quente">CAFÉ</button>
+          <button type="button" class="pixel-btn pixel-btn-sm" data-theme-btn="gameboy" title="Game Boy Clássico">8-BIT</button>
+          <button type="button" class="pixel-btn pixel-btn-sm is-active" data-theme-btn="christmas" title="Clima Natalino">NATAL</button>
+        </div>
+        <button type="button" id="btnSettings" class="pixel-btn pixel-btn-sm" title="Configurações do timer">CONFIG</button>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="main-grid">
+      <!-- Left Column: Scene + Timer -->
+      <section class="left-col">
+        <!-- Animated Pixel Art Scene -->
+        <div class="pixel-panel scene-card">
+          <div class="scene-header">
+            <span class="scene-badge" id="sceneStatusBadge">● MODO FOCO</span>
+            <span class="scene-meta" id="cycleCounterText">CICLO 1 / 4</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="pixelScene" width="160" height="90" aria-label="Cena em pixel art de mesa de estudos"></canvas>
+          </div>
+          <div class="tomato-row" id="tomatoRow" aria-label="Pomodoros concluídos no ciclo"></div>
+        </div>
+
+        <!-- Timer Panel -->
+        <div class="pixel-panel timer-card">
+          <div class="mode-tabs" role="tablist" aria-label="Modo do Pomodoro">
+            <button type="button" class="pixel-btn mode-tab is-active" data-mode="focus" role="tab" aria-selected="true">FOCO</button>
+            <button type="button" class="pixel-btn mode-tab" data-mode="short" role="tab" aria-selected="false">PAUSA CURTA</button>
+            <button type="button" class="pixel-btn mode-tab" data-mode="long" role="tab" aria-selected="false">PAUSA LONGA</button>
+          </div>
+
+          <div class="timer-display-wrap">
+            <div class="timer-display" id="timerDisplay" aria-live="off">25:00</div>
+            <div class="pixel-progress" aria-hidden="true">
+              <div class="pixel-progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" id="btnStartPause" class="pixel-btn pixel-btn-primary">▶ INICIAR</button>
+            <button type="button" id="btnReset" class="pixel-btn" title="Resetar (R)">↺ RESET</button>
+            <button type="button" id="btnSkip" class="pixel-btn" title="Avançar fase">⏭ PULAR</button>
+          </div>
+
+          <div class="timer-footer">
+            <span class="stat-pill">HOJE: <strong id="todayCount">0</strong> POMODOROS</span>
+            <span class="shortcut-hint">[ESPAÇO] Play/Pause · [R] Reset · [M] Rádio</span>
+          </div>
+        </div>
+
+        <!-- Cat Runner Ranking Card (Top 3 compacto, visível na Pausa) -->
+        <section id="rankingCard" class="pixel-panel ranking-card" aria-label="Ranking do mini-game da pausa" hidden>
+          <div class="panel-title-row ranking-header-row">
+            <h2 class="panel-title">🏆 TOP 3 · CAT RUNNER</h2>
+            <div class="ranking-header-actions">
+              <span id="rankingModeBadge" class="royalty-badge" title="Modo do ranking">LOCAL</span>
+              <button type="button" id="btnOpenRanking" class="pixel-btn pixel-btn-xs">VER TOP 10</button>
+            </div>
+          </div>
+          <ol id="rankingList" class="ranking-list ranking-list-compact">
+            <li class="ranking-empty">Jogue na Pausa para entrar no Top 10!</li>
+          </ol>
+        </section>
+      </section>
+
+      <!-- Right Column: Lo-Fi Pixel Radio + Focus Task -->
+      <aside class="right-col">
+        <!-- Pixel Radio Deck -->
+        <section class="pixel-panel radio-card" aria-label="Rádio de Concentração">
+          <div class="panel-title-row">
+            <h2 class="panel-title">♫ RÁDIO FOCO</h2>
+            <span class="royalty-badge" title="Áudio sintetizado em tempo real no navegador, 100% livre de direitos autorais">CC0 · LIVRE</span>
+          </div>
+
+          <div class="radio-screen">
+            <div class="radio-now-playing">
+              <span class="radio-led" id="radioLed" aria-hidden="true"></span>
+              <div class="radio-track-info">
+                <div class="radio-station-name" id="radioStationName">CH 01 · LO-FI CHUVA</div>
+                <div class="radio-station-sub" id="radioStationSub">Clique em TOCAR para sintonizar</div>
+              </div>
+            </div>
+            <canvas id="eqCanvas" width="128" height="28" class="eq-canvas" aria-hidden="true"></canvas>
+          </div>
+
+          <div class="station-grid" role="group" aria-label="Estações da rádio">
+            <button type="button" class="pixel-btn station-btn is-active" data-station="lofi">
+              <span class="ch-tag">CH 01</span>
+              <span class="ch-name">LO-FI CHUVA</span>
+            </button>
+            <button type="button" class="pixel-btn station-btn" data-station="piano">
+              <span class="ch-tag">CH 02</span>
+              <span class="ch-name">PIANO NOITE</span>
+            </button>
+            <button type="button" class="pixel-btn station-btn" data-station="chiptune">
+              <span class="ch-tag">CH 03</span>
+              <span class="ch-name">8-BIT CALMO</span>
+            </button>
+            <button type="button" class="pixel-btn station-btn" data-station="nature">
+              <span class="ch-tag">CH 04</span>
+              <span class="ch-name">FOGUEIRA</span>
+            </button>
+            <button type="button" class="pixel-btn station-btn" data-station="library">
+              <span class="ch-tag">CH 05</span>
+              <span class="ch-name">BIBLIOTECA</span>
+            </button>
+          </div>
+
+          <div class="radio-transport">
+            <button type="button" id="btnRadioToggle" class="pixel-btn pixel-btn-accent">▶ TOCAR RÁDIO</button>
+            <label class="volume-control" for="masterVolume">
+              <span class="vol-label">VOL</span>
+              <input type="range" id="masterVolume" min="0" max="100" value="65" class="pixel-range">
+              <span id="volValue" class="vol-num">65%</span>
+            </label>
+          </div>
+
+          <!-- Ambient Mixer -->
+          <div class="ambient-section">
+            <div class="ambient-header">CAMADAS AMBIENTE</div>
+            <div class="ambient-list">
+              <label class="ambient-row" for="ambRain">
+                <span class="ambient-name">🌧 CHUVA</span>
+                <input type="range" id="ambRain" min="0" max="100" value="35" class="pixel-range pixel-range-sm">
+              </label>
+              <label class="ambient-row" for="ambVinyl">
+                <span class="ambient-name">◉ VINIL</span>
+                <input type="range" id="ambVinyl" min="0" max="100" value="25" class="pixel-range pixel-range-sm">
+              </label>
+              <label class="ambient-row" for="ambBrown">
+                <span class="ambient-name">〰 RUÍDO</span>
+                <input type="range" id="ambBrown" min="0" max="100" value="0" class="pixel-range pixel-range-sm">
+              </label>
+            </div>
+          </div>
+
+          <p class="audio-note">
+            Todas as faixas e ambientes são gerados em tempo real via Web Audio API — 100% livres de direitos autorais, sem anúncios e funcionam até offline.
+          </p>
+        </section>
+
+        <!-- Compact Focus Task List -->
+        <section class="pixel-panel tasks-card" aria-label="Tarefas de Foco">
+          <div class="panel-title-row">
+            <h2 class="panel-title">★ MISSÕES</h2>
+            <button type="button" id="btnClearDone" class="pixel-btn pixel-btn-xs" title="Limpar concluídas">LIMPAR</button>
+          </div>
+
+          <form id="taskForm" class="task-form">
+            <input type="text" id="taskInput" class="pixel-input" placeholder="Nova missão de foco..." maxlength="60" autocomplete="off">
+            <button type="submit" class="pixel-btn pixel-btn-sm">+</button>
+          </form>
+
+          <ul id="taskList" class="task-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="https://pedrorafael.dev/" class="footer-link">← Voltar ao site</a>
+        <span>•</span>
+        <span>Pixel Pomodoro</span>
+      </div>
+      <p class="coffee-note">
+        ☕ Curtiu? Pague um cafezinho via Pix:
+        <span id="pixKey" class="pix-key" title="Clique para copiar">pix@pedrorafael.dev</span>
+        <span id="pixFeedback" class="pix-feedback" aria-live="polite"></span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="pixel-panel modal-box" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="panel-title-row">
+        <h2 id="settingsTitle" class="panel-title">⚙ CONFIGURAÇÕES</h2>
+        <button type="button" id="btnCloseSettings" class="pixel-btn pixel-btn-xs">X</button>
+      </div>
+
+      <form id="settingsForm" class="settings-form">
+        <div class="setting-row">
+          <label for="cfgFocus">Foco (min)</label>
+          <input type="number" id="cfgFocus" class="pixel-input pixel-input-num" min="1" max="120" value="25">
+        </div>
+        <div class="setting-row">
+          <label for="cfgShort">Pausa curta (min)</label>
+          <input type="number" id="cfgShort" class="pixel-input pixel-input-num" min="1" max="60" value="5">
+        </div>
+        <div class="setting-row">
+          <label for="cfgLong">Pausa longa (min)</label>
+          <input type="number" id="cfgLong" class="pixel-input pixel-input-num" min="1" max="90" value="15">
+        </div>
+        <div class="setting-row">
+          <label for="cfgCycles">Ciclos p/ pausa longa</label>
+          <input type="number" id="cfgCycles" class="pixel-input pixel-input-num" min="2" max="8" value="4">
+        </div>
+        <label class="setting-check">
+          <input type="checkbox" id="cfgAutoStart">
+          <span>Iniciar próxima fase automaticamente</span>
+        </label>
+        <label class="setting-check">
+          <input type="checkbox" id="cfgAlarmSound" checked>
+          <span>Tocar alarme 8-bit ao finalizar</span>
+        </label>
+
+        <div class="settings-actions">
+          <button type="button" id="btnTestAlarm" class="pixel-btn pixel-btn-sm">TESTAR ALARME</button>
+          <button type="submit" class="pixel-btn pixel-btn-primary pixel-btn-sm">SALVAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Record Modal -->
+  <div id="recordModal" class="modal-backdrop" hidden>
+    <div class="pixel-panel modal-box" role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+      <div class="panel-title-row">
+        <h2 id="recordTitle" class="panel-title">🏆 NOVO RECORDE!</h2>
+        <button type="button" id="btnCloseRecord" class="pixel-btn pixel-btn-xs">X</button>
+      </div>
+
+      <p class="record-score-line">
+        Você fez <strong id="recordScoreValue">0</strong> pontos e entrou no Top 10!
+      </p>
+
+      <form id="recordForm" class="settings-form">
+        <label for="recordNameInput">Seu nome no ranking (até 14 caracteres):</label>
+        <input type="text" id="recordNameInput" class="pixel-input" maxlength="14" placeholder="Ex: PEDRO" autocomplete="nickname" required>
+        <p id="recordError" class="record-error" hidden></p>
+        <div class="settings-actions">
+          <button type="button" id="btnSkipRecord" class="pixel-btn pixel-btn-sm">PULAR</button>
+          <button type="submit" id="btnSubmitRecord" class="pixel-btn pixel-btn-primary pixel-btn-sm">SALVAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full Top 10 Ranking Modal -->
+  <div id="rankingModal" class="modal-backdrop" hidden>
+    <div class="pixel-panel modal-box" role="dialog" aria-modal="true" aria-labelledby="rankingModalTitle">
+      <div class="panel-title-row">
+        <h2 id="rankingModalTitle" class="panel-title">🏆 TOP 10 · CAT RUNNER</h2>
+        <button type="button" id="btnCloseRanking" class="pixel-btn pixel-btn-xs">X</button>
+      </div>
+      <ol id="rankingFullList" class="ranking-list ranking-list-full">
+        <li class="ranking-empty">Nenhum recorde salvo ainda.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="audio.js?v=20261213d" defer></script>
+  <script src="scene.js?v=20261213e" defer></script>
+  <script src="ranking.js?v=20261213d" defer></script>
+  <script src="app.js?v=20261213d" defer></script>
+</body>
+</html>

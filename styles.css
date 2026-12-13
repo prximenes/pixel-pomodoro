@@ -1,0 +1,1037 @@
+:root {
+  --font-pixel: "Press Start 2P", monospace;
+  --font-retro: "VT323", monospace;
+
+  /* Theme: lofi-night (default) */
+  --bg: #161426;
+  --bg-grid: rgba(139, 92, 246, 0.08);
+  --panel: #211e38;
+  --panel-alt: #2b2747;
+  --screen: #121022;
+  --border: #0b0914;
+  --border-light: #474173;
+  --shadow: #090711;
+
+  --text: #f3efff;
+  --text-muted: #aba3d6;
+
+  --primary: #ff6b6b;
+  --primary-dark: #c93b47;
+  --primary-text: #161426;
+
+  --accent: #facc15;
+  --accent-dark: #ca8a04;
+  --accent-text: #161426;
+
+  --success: #4ade80;
+  --led-off: #474173;
+  --led-on: #4ade80;
+}
+
+html[data-theme="cafe-warm"] {
+  --bg: #2c1e18;
+  --bg-grid: rgba(245, 198, 138, 0.08);
+  --panel: #3e2b23;
+  --panel-alt: #4e372d;
+  --screen: #231611;
+  --border: #170e0b;
+  --border-light: #765445;
+  --shadow: #120b08;
+
+  --text: #fdf3e7;
+  --text-muted: #d4b499;
+
+  --primary: #e76f51;
+  --primary-dark: #b4472c;
+  --primary-text: #1b100c;
+
+  --accent: #e9c46a;
+  --accent-dark: #b68f38;
+  --accent-text: #1b100c;
+
+  --success: #8ab17d;
+  --led-off: #66493c;
+  --led-on: #8ab17d;
+}
+
+html[data-theme="gameboy"] {
+  --bg: #8bac0f;
+  --bg-grid: rgba(15, 56, 15, 0.12);
+  --panel: #9bbc0f;
+  --panel-alt: #8bac0f;
+  --screen: #0f380f;
+  --border: #0f380f;
+  --border-light: #306230;
+  --shadow: #0f380f;
+
+  --text: #0f380f;
+  --text-muted: #306230;
+
+  --primary: #306230;
+  --primary-dark: #0f380f;
+  --primary-text: #9bbc0f;
+
+  --accent: #0f380f;
+  --accent-dark: #092409;
+  --accent-text: #9bbc0f;
+
+  --success: #0f380f;
+  --led-off: #306230;
+  --led-on: #9bbc0f;
+}
+
+html[data-theme="christmas"] {
+  --bg: #0d2118;
+  --bg-grid: rgba(254, 240, 138, 0.08);
+  --panel: #153324;
+  --panel-alt: #1d4431;
+  --screen: #0a1812;
+  --border: #07110c;
+  --border-light: #35664b;
+  --shadow: #050c08;
+
+  --text: #f8fafc;
+  --text-muted: #b7d8c5;
+
+  --primary: #dc2626;
+  --primary-dark: #991b1b;
+  --primary-text: #ffffff;
+
+  --accent: #fbbf24;
+  --accent-dark: #b45309;
+  --accent-text: #142218;
+
+  --success: #4ade80;
+  --led-off: #2d5941;
+  --led-on: #fbbf24;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-retro);
+  font-size: 20px;
+  line-height: 1.3;
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+}
+
+.pixel-bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--bg-grid) 2px, transparent 2px),
+    linear-gradient(to bottom, var(--bg-grid) 2px, transparent 2px);
+  background-size: 24px 24px;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Pixel Panel */
+.pixel-panel {
+  background: var(--panel);
+  border: 4px solid var(--border);
+  box-shadow:
+    inset 4px 4px 0 var(--border-light),
+    inset -4px -4px 0 rgba(0, 0, 0, 0.25),
+    6px 6px 0 var(--shadow);
+  padding: 16px;
+}
+
+/* Top Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--screen);
+  border: 3px solid var(--border);
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 19px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.theme-switcher {
+  display: flex;
+  gap: 6px;
+}
+
+/* Pixel Buttons */
+.pixel-btn {
+  appearance: none;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1.2;
+  padding: 10px 14px;
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 3px solid var(--border);
+  box-shadow:
+    inset 2px 2px 0 var(--border-light),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.25),
+    0 4px 0 var(--shadow);
+  cursor: pointer;
+  transition: transform 0.05s steps(2), box-shadow 0.05s steps(2);
+  user-select: none;
+}
+
+.pixel-btn:hover {
+  filter: brightness(1.08);
+}
+
+.pixel-btn:active,
+.pixel-btn.is-pressed {
+  transform: translateY(3px);
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.25),
+    0 1px 0 var(--shadow);
+}
+
+.pixel-btn:focus-visible {
+  outline: 3px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.pixel-btn-sm {
+  font-size: 9px;
+  padding: 7px 10px;
+}
+
+.pixel-btn-xs {
+  font-size: 8px;
+  padding: 5px 8px;
+}
+
+.pixel-btn-primary {
+  background: var(--primary);
+  color: var(--primary-text);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 var(--primary-dark),
+    0 4px 0 var(--shadow);
+}
+
+.pixel-btn-accent {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 var(--accent-dark),
+    0 4px 0 var(--shadow);
+}
+
+.pixel-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.3),
+    inset -2px -2px 0 var(--accent-dark),
+    0 2px 0 var(--shadow);
+  transform: translateY(2px);
+}
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.left-col,
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Scene Card */
+.scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scene-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+}
+
+.scene-badge {
+  color: var(--accent);
+}
+
+html[data-theme="gameboy"] .scene-badge {
+  color: var(--text);
+}
+
+.scene-meta {
+  color: var(--text-muted);
+}
+
+.canvas-frame {
+  background: var(--screen);
+  border: 4px solid var(--border);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+#pixelScene {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#pixelScene.is-playable {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tomato-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.tomato-pip {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.28;
+  transition: opacity 0.15s steps(2), transform 0.15s steps(2);
+}
+
+.tomato-pip.is-done {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.tomato-pip.is-current {
+  opacity: 0.72;
+}
+
+/* Timer Card */
+.timer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mode-tab {
+  font-size: 9px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.timer-display-wrap {
+  background: var(--screen);
+  border: 4px solid var(--border);
+  padding: 22px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.timer-display {
+  font-family: var(--font-pixel);
+  font-size: clamp(36px, 7vw, 60px);
+  letter-spacing: 3px;
+  color: var(--text);
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  line-height: 1;
+}
+
+html[data-theme="gameboy"] .timer-display {
+  color: #9bbc0f;
+  text-shadow: 3px 3px 0 #306230;
+}
+
+.pixel-progress {
+  width: 100%;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 3px solid var(--border-light);
+  padding: 2px;
+}
+
+.pixel-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: repeating-linear-gradient(
+    to right,
+    var(--primary) 0px,
+    var(--primary) 10px,
+    var(--primary-dark) 10px,
+    var(--primary-dark) 12px
+  );
+  transition: width 0.25s steps(12);
+}
+
+html[data-theme="gameboy"] .pixel-progress-fill {
+  background: repeating-linear-gradient(
+    to right,
+    #9bbc0f 0px,
+    #9bbc0f 10px,
+    #8bac0f 10px,
+    #8bac0f 12px
+  );
+}
+
+.timer-controls {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 10px;
+}
+
+.timer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 3px dashed var(--border-light);
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.stat-pill strong {
+  color: var(--accent);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+html[data-theme="gameboy"] .stat-pill strong {
+  color: var(--text);
+}
+
+.shortcut-hint {
+  font-size: 17px;
+}
+
+/* Radio Card */
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.panel-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+.royalty-badge {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 4px 6px;
+  background: var(--screen);
+  color: var(--success);
+  border: 2px solid var(--border);
+}
+
+html[data-theme="gameboy"] .royalty-badge {
+  color: #9bbc0f;
+}
+
+.radio-screen {
+  background: var(--screen);
+  border: 4px solid var(--border);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.radio-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.radio-led {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  background: var(--led-off);
+  border: 2px solid var(--border);
+}
+
+.radio-led.is-on {
+  background: var(--led-on);
+  box-shadow: 0 0 8px var(--led-on);
+}
+
+.radio-track-info {
+  min-width: 0;
+}
+
+.radio-station-name {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="gameboy"] .radio-station-name {
+  color: #9bbc0f;
+}
+
+.radio-station-sub {
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+html[data-theme="gameboy"] .radio-station-sub {
+  color: #8bac0f;
+}
+
+.eq-canvas {
+  width: 100%;
+  height: 36px;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.station-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.station-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.station-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.ch-tag {
+  font-size: 8px;
+  opacity: 0.75;
+}
+
+.ch-name {
+  font-size: 9px;
+}
+
+.radio-transport {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel-alt);
+  border: 3px solid var(--border);
+  padding: 6px 10px;
+}
+
+.vol-label,
+.vol-num {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  min-width: 34px;
+}
+
+.vol-num {
+  text-align: right;
+}
+
+/* Pixel Range Slider */
+.pixel-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 12px;
+  background: var(--screen);
+  border: 2px solid var(--border);
+  cursor: pointer;
+}
+
+.pixel-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  background: var(--accent);
+  border: 2px solid var(--border);
+  cursor: pointer;
+}
+
+.pixel-range::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  background: var(--accent);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.pixel-range-sm {
+  height: 10px;
+}
+
+.pixel-range-sm::-webkit-slider-thumb {
+  width: 12px;
+  height: 16px;
+}
+
+.ambient-section {
+  border-top: 3px dashed var(--border-light);
+  padding-top: 12px;
+}
+
+.ambient-header {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.ambient-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ambient-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ambient-name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  width: 92px;
+  flex-shrink: 0;
+}
+
+.audio-note {
+  margin: 12px 0 0;
+  font-size: 16px;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+/* Tasks Card */
+.task-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pixel-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--screen);
+  color: var(--text);
+  border: 3px solid var(--border);
+  padding: 6px 10px;
+  font-family: var(--font-retro);
+  font-size: 20px;
+}
+
+html[data-theme="gameboy"] .pixel-input {
+  color: #9bbc0f;
+}
+
+.pixel-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.pixel-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.pixel-input-num {
+  width: 84px;
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.task-empty {
+  color: var(--text-muted);
+  font-size: 18px;
+  text-align: center;
+  padding: 10px 4px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel-alt);
+  border: 2px solid var(--border);
+  padding: 6px 8px;
+}
+
+.task-item.is-done .task-text {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.task-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+  font-size: 20px;
+}
+
+.task-del {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.task-del:hover {
+  color: var(--primary);
+}
+
+/* Ranking Card */
+.ranking-card[hidden] {
+  display: none;
+}
+
+.ranking-card {
+  padding: 12px 14px;
+}
+
+.ranking-header-row {
+  margin-bottom: 8px;
+}
+
+.ranking-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ranking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ranking-list-full {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.ranking-empty {
+  color: var(--text-muted);
+  font-size: 18px;
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel-alt);
+  border: 2px solid var(--border);
+  padding: 5px 10px;
+}
+
+.ranking-pos {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.ranking-item.is-top1 .ranking-pos {
+  color: #fbbf24;
+}
+
+.ranking-item.is-top2 .ranking-pos {
+  color: #cbd5e1;
+}
+
+.ranking-item.is-top3 .ranking-pos {
+  color: #f59e0b;
+}
+
+.ranking-name {
+  font-size: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranking-score {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--accent);
+}
+
+html[data-theme="gameboy"] .ranking-score {
+  color: var(--text);
+}
+
+.record-score-line {
+  margin: 0 0 12px;
+  font-size: 21px;
+}
+
+.record-score-line strong {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: var(--accent);
+}
+
+html[data-theme="gameboy"] .record-score-line strong {
+  color: var(--text);
+}
+
+.record-error {
+  margin: 0;
+  color: var(--primary);
+  font-size: 18px;
+}
+
+/* Footer & Subtle Coffee / Pix Note */
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 17px;
+  padding-top: 6px;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.coffee-note {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.pix-key {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.pix-key:hover {
+  color: var(--accent);
+}
+
+html[data-theme="gameboy"] .pix-key:hover {
+  color: var(--text);
+}
+
+.pix-feedback {
+  color: var(--success);
+  margin-left: 4px;
+}
+
+.footer-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.footer-link:hover {
+  text-decoration: underline;
+}
+
+html[data-theme="gameboy"] .footer-link {
+  color: var(--text);
+}
+
+/* Settings Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(8, 6, 16, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.setting-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 820px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timer-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .shortcut-hint {
+    display: none;
+  }
+}

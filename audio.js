@@ -1,0 +1,951 @@
+(() => {
+  "use strict";
+
+  const STATIONS = {
+    lofi: {
+      id: "lofi",
+      title: "CH 01 · LO-FI CHUVA",
+      subtitle: "Beats suaves + Rhodes jazz • 75 BPM",
+    },
+    piano: {
+      id: "piano",
+      title: "CH 02 · PIANO NOITE",
+      subtitle: "Piano ambiente + pads quentes • sem bateria",
+    },
+    chiptune: {
+      id: "chiptune",
+      title: "CH 03 · 8-BIT CALMO",
+      subtitle: "Chiptune nostálgico de estudo • 88 BPM",
+    },
+    nature: {
+      id: "nature",
+      title: "CH 04 · FOGUEIRA",
+      subtitle: "Fogueira crepitante + brisa • foco puro",
+    },
+    library: {
+      id: "library",
+      title: "CH 05 · BIBLIOTECA",
+      subtitle: "Sala silenciosa + páginas, lápis e relógio",
+    },
+  };
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  class PixelRadioEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.musicGain = null;
+      this.delayNode = null;
+      this.delayFeedback = null;
+      this.delayWet = null;
+      this.analyser = null;
+
+      this.isPlaying = false;
+      this.station = "lofi";
+      this.masterVolume = 0.65;
+      this.ambientLevels = {
+        rain: 0.35,
+        vinyl: 0.25,
+        brown: 0.0,
+      };
+
+      this.schedulerId = null;
+      this.nextStepTime = 0;
+      this.stepIndex = 0;
+      this.barIndex = 0;
+
+      // Persistent ambient nodes
+      this.ambientNodes = null;
+      this.crackleTimer = null;
+      this.fireTimer = null;
+      this.fireNodes = null;
+      this.libraryNodes = null;
+      this.libraryClockTimer = null;
+      this.libraryEventTimer = null;
+    }
+
+    ensureContext() {
+      if (this.ctx) {
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        return;
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.masterVolume;
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 64;
+      this.analyser.smoothingTimeConstant = 0.78;
+
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+
+      // Music bus with warm low-pass and gentle tape echo
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = 0.85;
+
+      this.musicFilter = this.ctx.createBiquadFilter();
+      this.musicFilter.type = "lowpass";
+      this.musicFilter.frequency.value = 2600;
+      this.musicFilter.Q.value = 0.7;
+
+      this.delayNode = this.ctx.createDelay(1.2);
+      this.delayNode.delayTime.value = 0.36;
+
+      this.delayFeedback = this.ctx.createGain();
+      this.delayFeedback.gain.value = 0.28;
+
+      this.delayFilter = this.ctx.createBiquadFilter();
+      this.delayFilter.type = "lowpass";
+      this.delayFilter.frequency.value = 1400;
+
+      this.delayWet = this.ctx.createGain();
+      this.delayWet.gain.value = 0.22;
+
+      this.musicGain.connect(this.musicFilter);
+      this.musicFilter.connect(this.masterGain);
+
+      this.musicFilter.connect(this.delayNode);
+      this.delayNode.connect(this.delayFilter);
+      this.delayFilter.connect(this.delayFeedback);
+      this.delayFeedback.connect(this.delayNode);
+      this.delayFilter.connect(this.delayWet);
+      this.delayWet.connect(this.masterGain);
+
+      // Shared noise buffer (3 seconds)
+      this.noiseBuffer = this.createNoiseBuffer(3);
+      this.brownBuffer = this.createBrownNoiseBuffer(4);
+    }
+
+    createNoiseBuffer(seconds) {
+      const len = Math.floor(this.ctx.sampleRate * seconds);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buf;
+    }
+
+    createBrownNoiseBuffer(seconds) {
+      const len = Math.floor(this.ctx.sampleRate * seconds);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        data[i] = last * 3.2;
+      }
+      return buf;
+    }
+
+    setupAmbientLayers() {
+      if (this.ambientNodes) return;
+
+      // Rain: bandpassed noise with subtle warmth
+      const rainSrc = this.ctx.createBufferSource();
+      rainSrc.buffer = this.noiseBuffer;
+      rainSrc.loop = true;
+
+      const rainFilter = this.ctx.createBiquadFilter();
+      rainFilter.type = "bandpass";
+      rainFilter.frequency.value = 1050;
+      rainFilter.Q.value = 0.45;
+
+      const rainLow = this.ctx.createBiquadFilter();
+      rainLow.type = "lowpass";
+      rainLow.frequency.value = 2200;
+
+      const rainGain = this.ctx.createGain();
+      rainGain.gain.value = this.ambientLevels.rain * 0.22;
+
+      rainSrc.connect(rainFilter);
+      rainFilter.connect(rainLow);
+      rainLow.connect(rainGain);
+      rainGain.connect(this.masterGain);
+      rainSrc.start();
+
+      // Vinyl hiss bed
+      const vinylSrc = this.ctx.createBufferSource();
+      vinylSrc.buffer = this.noiseBuffer;
+      vinylSrc.loop = true;
+
+      const vinylFilter = this.ctx.createBiquadFilter();
+      vinylFilter.type = "highpass";
+      vinylFilter.frequency.value = 2800;
+
+      const vinylGain = this.ctx.createGain();
+      vinylGain.gain.value = this.ambientLevels.vinyl * 0.032;
+
+      vinylSrc.connect(vinylFilter);
+      vinylFilter.connect(vinylGain);
+      vinylGain.connect(this.masterGain);
+      vinylSrc.start();
+
+      // Brown noise bed
+      const brownSrc = this.ctx.createBufferSource();
+      brownSrc.buffer = this.brownBuffer;
+      brownSrc.loop = true;
+
+      const brownFilter = this.ctx.createBiquadFilter();
+      brownFilter.type = "lowpass";
+      brownFilter.frequency.value = 340;
+
+      const brownGain = this.ctx.createGain();
+      brownGain.gain.value = this.ambientLevels.brown * 0.32;
+
+      brownSrc.connect(brownFilter);
+      brownFilter.connect(brownGain);
+      brownGain.connect(this.masterGain);
+      brownSrc.start();
+
+      this.ambientNodes = {
+        rainSrc,
+        rainGain,
+        vinylSrc,
+        vinylGain,
+        brownSrc,
+        brownGain,
+      };
+
+      // Sporadic vinyl crackle pops
+      this.crackleTimer = window.setInterval(() => {
+        if (!this.isPlaying || !this.ctx || this.ambientLevels.vinyl <= 0.02) return;
+        if (Math.random() < 0.45) {
+          this.triggerCrackle(this.ambientLevels.vinyl * 0.09);
+        }
+      }, 240);
+    }
+
+    teardownAmbientLayers() {
+      if (this.crackleTimer) {
+        clearInterval(this.crackleTimer);
+        this.crackleTimer = null;
+      }
+      if (!this.ambientNodes) return;
+      const { rainSrc, vinylSrc, brownSrc } = this.ambientNodes;
+      [rainSrc, vinylSrc, brownSrc].forEach((node) => {
+        try {
+          node.stop();
+          node.disconnect();
+        } catch (_) {}
+      });
+      this.ambientNodes = null;
+    }
+
+    setupFireStation() {
+      if (this.fireNodes || !this.ctx) return;
+      const fireSrc = this.ctx.createBufferSource();
+      fireSrc.buffer = this.brownBuffer;
+      fireSrc.loop = true;
+
+      const fireFilter = this.ctx.createBiquadFilter();
+      fireFilter.type = "lowpass";
+      fireFilter.frequency.value = 180;
+
+      const fireGain = this.ctx.createGain();
+      fireGain.gain.value = 0.24;
+
+      fireSrc.connect(fireFilter);
+      fireFilter.connect(fireGain);
+      fireGain.connect(this.masterGain);
+      fireSrc.start();
+
+      this.fireNodes = { fireSrc, fireGain };
+
+      this.fireTimer = window.setInterval(() => {
+        if (!this.isPlaying || this.station !== "nature" || !this.ctx) return;
+        if (Math.random() < 0.65) {
+          this.triggerFirePop();
+        }
+      }, 170);
+    }
+
+    teardownFireStation() {
+      if (this.fireTimer) {
+        clearInterval(this.fireTimer);
+        this.fireTimer = null;
+      }
+      if (!this.fireNodes) return;
+      try {
+        this.fireNodes.fireSrc.stop();
+        this.fireNodes.fireSrc.disconnect();
+      } catch (_) {}
+      this.fireNodes = null;
+    }
+
+    setupLibraryStation() {
+      if (this.libraryNodes || !this.ctx) return;
+
+      // Soft warm library room tone (air + distant quiet hall resonance)
+      const roomSrc = this.ctx.createBufferSource();
+      roomSrc.buffer = this.brownBuffer;
+      roomSrc.loop = true;
+
+      const roomLp = this.ctx.createBiquadFilter();
+      roomLp.type = "lowpass";
+      roomLp.frequency.value = 260;
+
+      const roomHp = this.ctx.createBiquadFilter();
+      roomHp.type = "highpass";
+      roomHp.frequency.value = 55;
+
+      const roomGain = this.ctx.createGain();
+      roomGain.gain.value = 0.16;
+
+      roomSrc.connect(roomLp);
+      roomLp.connect(roomHp);
+      roomHp.connect(roomGain);
+      roomGain.connect(this.masterGain);
+      roomSrc.start();
+
+      // Very soft airy room presence
+      const airSrc = this.ctx.createBufferSource();
+      airSrc.buffer = this.noiseBuffer;
+      airSrc.loop = true;
+
+      const airBp = this.ctx.createBiquadFilter();
+      airBp.type = "bandpass";
+      airBp.frequency.value = 620;
+      airBp.Q.value = 0.7;
+
+      const airGain = this.ctx.createGain();
+      airGain.gain.value = 0.018;
+
+      airSrc.connect(airBp);
+      airBp.connect(airGain);
+      airGain.connect(this.masterGain);
+      airSrc.start();
+
+      this.libraryNodes = { roomSrc, airSrc };
+
+      // Subtle distant wooden wall-clock tick (1 Hz)
+      let tickToggle = false;
+      this.libraryClockTimer = window.setInterval(() => {
+        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
+        tickToggle = !tickToggle;
+        this.triggerClockTick(tickToggle);
+      }, 1000);
+
+      // Sporadic page turns & soft pencil writing strokes
+      this.libraryEventTimer = window.setInterval(() => {
+        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
+        const r = Math.random();
+        if (r < 0.34) {
+          this.triggerPageTurn();
+        } else if (r < 0.62) {
+          this.triggerPencilWrite();
+        }
+      }, 3200);
+    }
+
+    teardownLibraryStation() {
+      if (this.libraryClockTimer) {
+        clearInterval(this.libraryClockTimer);
+        this.libraryClockTimer = null;
+      }
+      if (this.libraryEventTimer) {
+        clearInterval(this.libraryEventTimer);
+        this.libraryEventTimer = null;
+      }
+      if (!this.libraryNodes) return;
+      [this.libraryNodes.roomSrc, this.libraryNodes.airSrc].forEach((node) => {
+        try {
+          node.stop();
+          node.disconnect();
+        } catch (_) {}
+      });
+      this.libraryNodes = null;
+    }
+
+    triggerClockTick(isTick) {
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = isTick ? 1150 : 920;
+      bp.Q.value = 4.5;
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.022, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.masterGain);
+      src.start(now, Math.random() * 2, 0.03);
+    }
+
+    triggerPageTurn() {
+      const now = this.ctx.currentTime;
+      const dur = 0.32 + Math.random() * 0.22;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(1600, now);
+      bp.frequency.exponentialRampToValueAtTime(3400, now + dur * 0.55);
+      bp.frequency.exponentialRampToValueAtTime(1200, now + dur);
+      bp.Q.value = 1.2;
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.055, now + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.masterGain);
+      src.start(now, Math.random() * 1.5, dur + 0.04);
+    }
+
+    triggerPencilWrite() {
+      const now = this.ctx.currentTime;
+      const strokes = 3 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < strokes; i++) {
+        const t = now + i * (0.11 + Math.random() * 0.06);
+        const dur = 0.07 + Math.random() * 0.05;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 2400 + Math.random() * 900;
+        bp.Q.value = 2.6;
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.026, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(this.masterGain);
+        src.start(t, Math.random() * 2, dur + 0.02);
+      }
+    }
+
+    triggerCrackle(level) {
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = "bandpass";
+      hp.frequency.value = 3500 + Math.random() * 2500;
+      hp.Q.value = 2.0;
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(level * (0.4 + Math.random() * 0.6), now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(this.masterGain);
+      src.start(now, Math.random() * 2, 0.02);
+    }
+
+    triggerFirePop() {
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1200 + Math.random() * 2400;
+      bp.Q.value = 3.2;
+
+      const g = this.ctx.createGain();
+      const peak = 0.04 + Math.random() * 0.08;
+      g.gain.setValueAtTime(peak, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.025 + Math.random() * 0.02);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.masterGain);
+      src.start(now, Math.random() * 2, 0.05);
+    }
+
+    setVolume(v) {
+      this.masterVolume = Math.max(0, Math.min(1, v));
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setTargetAtTime(this.masterVolume, this.ctx.currentTime, 0.04);
+      }
+    }
+
+    setAmbient(name, v) {
+      this.ambientLevels[name] = Math.max(0, Math.min(1, v));
+      if (!this.ambientNodes || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (name === "rain") {
+        this.ambientNodes.rainGain.gain.setTargetAtTime(this.ambientLevels.rain * 0.22, now, 0.06);
+      } else if (name === "vinyl") {
+        this.ambientNodes.vinylGain.gain.setTargetAtTime(this.ambientLevels.vinyl * 0.032, now, 0.06);
+      } else if (name === "brown") {
+        this.ambientNodes.brownGain.gain.setTargetAtTime(this.ambientLevels.brown * 0.32, now, 0.06);
+      }
+    }
+
+    setStation(stationId) {
+      if (!STATIONS[stationId]) return;
+      this.station = stationId;
+      this.stepIndex = 0;
+      this.barIndex = 0;
+
+      if (this.isPlaying) {
+        this.applyStationProfile();
+        if (stationId === "nature") {
+          this.setupFireStation();
+        } else {
+          this.teardownFireStation();
+        }
+        if (stationId === "library") {
+          this.setupLibraryStation();
+        } else {
+          this.teardownLibraryStation();
+        }
+      }
+    }
+
+    applyStationProfile() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (this.station === "lofi") {
+        this.musicFilter.frequency.setTargetAtTime(1650, now, 0.08);
+        this.delayNode.delayTime.setTargetAtTime(0.39, now, 0.08);
+        this.delayWet.gain.setTargetAtTime(0.22, now, 0.08);
+      } else if (this.station === "piano") {
+        this.musicFilter.frequency.setTargetAtTime(2100, now, 0.08);
+        this.delayNode.delayTime.setTargetAtTime(0.48, now, 0.08);
+        this.delayWet.gain.setTargetAtTime(0.34, now, 0.08);
+      } else if (this.station === "chiptune") {
+        this.musicFilter.frequency.setTargetAtTime(2900, now, 0.08);
+        this.delayNode.delayTime.setTargetAtTime(0.32, now, 0.08);
+        this.delayWet.gain.setTargetAtTime(0.16, now, 0.08);
+      } else {
+        this.musicFilter.frequency.setTargetAtTime(1200, now, 0.08);
+        this.delayWet.gain.setTargetAtTime(0.1, now, 0.08);
+      }
+    }
+
+    start() {
+      this.ensureContext();
+      if (this.isPlaying) return;
+      this.isPlaying = true;
+      this.stepIndex = 0;
+      this.barIndex = 0;
+      this.nextStepTime = this.ctx.currentTime + 0.06;
+
+      this.applyStationProfile();
+      this.setupAmbientLayers();
+      if (this.station === "nature") {
+        this.setupFireStation();
+      } else if (this.station === "library") {
+        this.setupLibraryStation();
+      }
+
+      this.schedulerId = window.setInterval(() => this.scheduler(), 45);
+    }
+
+    stop() {
+      if (!this.isPlaying) return;
+      this.isPlaying = false;
+      if (this.schedulerId) {
+        clearInterval(this.schedulerId);
+        this.schedulerId = null;
+      }
+      this.teardownAmbientLayers();
+      this.teardownFireStation();
+      this.teardownLibraryStation();
+    }
+
+    toggle() {
+      if (this.isPlaying) {
+        this.stop();
+      } else {
+        this.start();
+      }
+      return this.isPlaying;
+    }
+
+    getStepDuration() {
+      if (this.station === "lofi") return 60 / 75 / 4; // 16th note at 75 BPM
+      if (this.station === "piano") return 60 / 62 / 2; // 8th note at 62 BPM
+      if (this.station === "chiptune") return 60 / 88 / 4; // 16th note at 88 BPM
+      return 0.5;
+    }
+
+    scheduler() {
+      if (!this.isPlaying || !this.ctx) return;
+      const lookahead = 0.16;
+      while (this.nextStepTime < this.ctx.currentTime + lookahead) {
+        this.scheduleStep(this.stepIndex, this.barIndex, this.nextStepTime);
+        const dur = this.getStepDuration();
+        // Subtle swing on lofi 16ths
+        const swing = this.station === "lofi" && this.stepIndex % 2 === 1 ? dur * 0.12 : 0;
+        this.nextStepTime += dur + swing;
+        this.stepIndex++;
+        const stepsPerBar = this.station === "piano" ? 8 : 16;
+        if (this.stepIndex >= stepsPerBar) {
+          this.stepIndex = 0;
+          this.barIndex++;
+        }
+      }
+    }
+
+    scheduleStep(step, bar, time) {
+      if (this.station === "lofi") {
+        this.playLofiStep(step, bar, time);
+      } else if (this.station === "piano") {
+        this.playPianoStep(step, bar, time);
+      } else if (this.station === "chiptune") {
+        this.playChiptuneStep(step, bar, time);
+      }
+    }
+
+    // --- Station 1: Lo-Fi Chillhop ---
+    playLofiStep(step, bar, time) {
+      const chords = [
+        { root: 53, notes: [60, 64, 67, 69] }, // Fmaj7/9 vibe
+        { root: 52, notes: [59, 62, 67, 71] }, // Em7
+        { root: 50, notes: [57, 60, 65, 69] }, // Dm7
+        { root: 48, notes: [55, 59, 64, 67] }, // Cmaj7
+      ];
+      const chord = chords[bar % chords.length];
+
+      // Warm Rhodes chord on beat 1 (and gentle syncopated restrike on step 10)
+      if (step === 0) {
+        chord.notes.forEach((m, idx) => {
+          this.playRhodesNote(midiToFreq(m), time + idx * 0.022, 1.9, 0.068);
+        });
+        this.playWarmBass(midiToFreq(chord.root), time, 1.6, 0.16);
+      } else if (step === 10 && Math.random() < 0.55) {
+        chord.notes.slice(0, 3).forEach((m, idx) => {
+          this.playRhodesNote(midiToFreq(m), time + idx * 0.018, 0.85, 0.042);
+        });
+      }
+
+      // Occasional mellow top melody note
+      if ((step === 6 || step === 14) && Math.random() < 0.45) {
+        const scale = [72, 74, 76, 79, 81];
+        const note = scale[Math.floor(Math.random() * scale.length)];
+        this.playRhodesNote(midiToFreq(note), time, 0.75, 0.036);
+      }
+
+      // Soft Lo-Fi drums
+      if (step === 0 || step === 10 || (step === 7 && bar % 2 === 1)) {
+        this.playSoftKick(time);
+      }
+      if (step === 4 || step === 12) {
+        this.playSoftSnare(time);
+      }
+      if (step % 2 === 0) {
+        this.playSoftHat(time, step % 4 === 0 ? 0.026 : 0.015);
+      }
+    }
+
+    // --- Station 2: Piano Noturno (Ambient, no drums) ---
+    playPianoStep(step, bar, time) {
+      const prog = [
+        [57, 64, 67, 71, 74], // Am9
+        [53, 60, 64, 69, 72], // Fmaj7
+        [48, 55, 60, 64, 67], // Cmaj7
+        [55, 62, 67, 71, 74], // Gmaj
+      ];
+      const chord = prog[bar % prog.length];
+
+      if (step === 0) {
+        // Sustained soft pad
+        chord.slice(0, 3).forEach((m) => {
+          this.playPadNote(midiToFreq(m), time, 3.8, 0.035);
+        });
+      }
+
+      const pattern = [0, 2, 3, 4, 2, 3, 1, 4];
+      if (step % 2 === 0 || Math.random() < 0.45) {
+        const note = chord[pattern[step % pattern.length]];
+        this.playFeltPiano(midiToFreq(note), time, 1.8, 0.075);
+      }
+    }
+
+    // --- Station 3: 8-bit Calmo (Cozy Chiptune Study) ---
+    playChiptuneStep(step, bar, time) {
+      const chords = [
+        { bass: 48, arp: [60, 64, 67, 72] }, // C
+        { bass: 45, arp: [57, 60, 64, 69] }, // Am
+        { bass: 41, arp: [53, 57, 60, 65] }, // F
+        { bass: 43, arp: [55, 59, 62, 67] }, // G
+      ];
+      const ch = chords[bar % chords.length];
+
+      // Soft triangle bass
+      if (step === 0 || step === 8) {
+        this.playChipNote(midiToFreq(ch.bass), time, 0.52, "triangle", 0.14);
+      }
+
+      // Gentle 8-bit arpeggio
+      if (step % 2 === 0) {
+        const note = ch.arp[(step / 2) % ch.arp.length];
+        this.playChipNote(midiToFreq(note), time, 0.22, "square", 0.024);
+      }
+
+      // Cozy melody motif on even bars
+      const melody = [76, null, 74, null, 72, null, 74, 76, 79, null, 76, null, 74, null, 72, null];
+      const melNote = melody[step];
+      if (melNote && (bar % 2 === 0 || step < 8)) {
+        this.playChipNote(midiToFreq(melNote), time, 0.28, "triangle", 0.055);
+      }
+    }
+
+    // --- Instrument Voices ---
+    playRhodesNote(freq, time, dur, gainLevel) {
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 1.002, time);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(gainLevel, time + 0.03);
+      g.gain.exponentialRampToValueAtTime(gainLevel * 0.45, time + dur * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      const g2 = this.ctx.createGain();
+      g2.gain.value = 0.28;
+
+      osc1.connect(g);
+      osc2.connect(g2);
+      g2.connect(g);
+      g.connect(this.musicGain);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + dur + 0.05);
+      osc2.stop(time + dur + 0.05);
+    }
+
+    playWarmBass(freq, time, dur, gainLevel) {
+      const osc = this.ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, time);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(gainLevel, time + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      osc.connect(g);
+      g.connect(this.musicGain);
+      osc.start(time);
+      osc.stop(time + dur + 0.04);
+    }
+
+    playFeltPiano(freq, time, dur, gainLevel) {
+      const osc = this.ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, time);
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(1400, time);
+      lp.frequency.exponentialRampToValueAtTime(520, time + dur);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(gainLevel, time + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(this.musicGain);
+      osc.start(time);
+      osc.stop(time + dur + 0.04);
+    }
+
+    playPadNote(freq, time, dur, gainLevel) {
+      const osc = this.ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, time);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(gainLevel, time + 0.85);
+      g.gain.linearRampToValueAtTime(gainLevel * 0.7, time + dur - 0.8);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      osc.connect(g);
+      g.connect(this.musicGain);
+      osc.start(time);
+      osc.stop(time + dur + 0.06);
+    }
+
+    playChipNote(freq, time, dur, wave, gainLevel) {
+      const osc = this.ctx.createOscillator();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, time);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(gainLevel, time + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+      osc.connect(g);
+      g.connect(this.musicGain);
+      osc.start(time);
+      osc.stop(time + dur + 0.03);
+    }
+
+    playSoftKick(time) {
+      const osc = this.ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(118, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.24, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+
+      osc.connect(g);
+      g.connect(this.musicGain);
+      osc.start(time);
+      osc.stop(time + 0.18);
+    }
+
+    playSoftSnare(time) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1100;
+      bp.Q.value = 0.8;
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.085, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.musicGain);
+      src.start(time, Math.random(), 0.13);
+    }
+
+    playSoftHat(time, level) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 4800;
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(level, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
+
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(this.musicGain);
+      src.start(time, Math.random(), 0.045);
+    }
+
+    // 8-bit Pomodoro completion chime
+    playAlarm() {
+      this.ensureContext();
+      const now = this.ctx.currentTime + 0.02;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 2400;
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now + i * 0.12);
+        g.gain.linearRampToValueAtTime(0.11, now + i * 0.12 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.24);
+
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.26);
+      });
+    }
+
+    // Soft 8-bit jump sound for break mini-game
+    playJumpSfx() {
+      this.ensureContext();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.06, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    // Soft 8-bit bump sound on game over
+    playHitSfx() {
+      this.ensureContext();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 900;
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+
+    getSpectrum(bins) {
+      if (!this.analyser || !this.isPlaying) {
+        return new Uint8Array(bins);
+      }
+      const data = new Uint8Array(this.analyser.frequencyBinCount);
+      this.analyser.getByteFrequencyData(data);
+      const out = new Uint8Array(bins);
+      for (let i = 0; i < bins; i++) {
+        out[i] = data[Math.min(i, data.length - 1)];
+      }
+      return out;
+    }
+  }
+
+  window.PIXEL_STATIONS = STATIONS;
+  window.PixelRadioEngine = PixelRadioEngine;
+})();
