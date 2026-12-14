@@ -244,30 +244,84 @@
 
     setupFireStation() {
       if (this.fireNodes || !this.ctx) return;
-      const fireSrc = this.ctx.createBufferSource();
-      fireSrc.buffer = this.brownBuffer;
-      fireSrc.loop = true;
 
-      const fireFilter = this.ctx.createBiquadFilter();
-      fireFilter.type = "lowpass";
-      fireFilter.frequency.value = 180;
+      // 1. Warm flickering flame roar (brown noise with slow organic LFO flutter)
+      const flameSrc = this.ctx.createBufferSource();
+      flameSrc.buffer = this.brownBuffer;
+      flameSrc.loop = true;
 
-      const fireGain = this.ctx.createGain();
-      fireGain.gain.value = 0.24;
+      const flameLp = this.ctx.createBiquadFilter();
+      flameLp.type = "lowpass";
+      flameLp.frequency.value = 210;
+      flameLp.Q.value = 0.8;
 
-      fireSrc.connect(fireFilter);
-      fireFilter.connect(fireGain);
-      fireGain.connect(this.masterGain);
-      fireSrc.start();
+      const flameHp = this.ctx.createBiquadFilter();
+      flameHp.type = "highpass";
+      flameHp.frequency.value = 48;
 
-      this.fireNodes = { fireSrc, fireGain };
+      const flameGain = this.ctx.createGain();
+      flameGain.gain.value = 0.22;
 
+      // Asynchronous LFOs for realistic lapping flame motion
+      const lfoFilter = this.ctx.createOscillator();
+      lfoFilter.type = "sine";
+      lfoFilter.frequency.value = 0.42;
+      const lfoFilterDepth = this.ctx.createGain();
+      lfoFilterDepth.gain.value = 65;
+      lfoFilter.connect(lfoFilterDepth);
+      lfoFilterDepth.connect(flameLp.frequency);
+      lfoFilter.start();
+
+      const lfoAmp = this.ctx.createOscillator();
+      lfoAmp.type = "sine";
+      lfoAmp.frequency.value = 1.65;
+      const lfoAmpDepth = this.ctx.createGain();
+      lfoAmpDepth.gain.value = 0.055;
+      lfoAmp.connect(lfoAmpDepth);
+      lfoAmpDepth.connect(flameGain.gain);
+      lfoAmp.start();
+
+      flameSrc.connect(flameLp);
+      flameLp.connect(flameHp);
+      flameHp.connect(flameGain);
+      flameGain.connect(this.masterGain);
+      flameSrc.start();
+
+      // 2. Soft burning embers / bark sizzle bed
+      const emberSrc = this.ctx.createBufferSource();
+      emberSrc.buffer = this.brownBuffer;
+      emberSrc.loop = true;
+
+      const emberBp = this.ctx.createBiquadFilter();
+      emberBp.type = "bandpass";
+      emberBp.frequency.value = 780;
+      emberBp.Q.value = 1.1;
+
+      const emberGain = this.ctx.createGain();
+      emberGain.gain.value = 0.06;
+
+      emberSrc.connect(emberBp);
+      emberBp.connect(emberGain);
+      emberGain.connect(this.masterGain);
+      emberSrc.start();
+
+      this.fireNodes = { flameSrc, emberSrc, lfoFilter, lfoAmp };
+
+      // 3. Varied wood crackles, dry snaps (clusters), and warm sap pops
       this.fireTimer = window.setInterval(() => {
         if (!this.isPlaying || this.station !== "nature" || !this.ctx) return;
-        if (Math.random() < 0.65) {
+        const r = Math.random();
+        if (r < 0.48) {
+          // Crisp dry wood crackle (1 to 3 rapid micro-snaps)
+          const burst = 1 + (Math.random() < 0.45 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0);
+          for (let i = 0; i < burst; i++) {
+            this.triggerFireSnap(i * (0.018 + Math.random() * 0.032));
+          }
+        } else if (r < 0.68) {
+          // Deeper warm log/sap pop
           this.triggerFirePop();
         }
-      }, 170);
+      }, 145);
     }
 
     teardownFireStation() {
@@ -276,10 +330,17 @@
         this.fireTimer = null;
       }
       if (!this.fireNodes) return;
-      try {
-        this.fireNodes.fireSrc.stop();
-        this.fireNodes.fireSrc.disconnect();
-      } catch (_) {}
+      [
+        this.fireNodes.flameSrc,
+        this.fireNodes.emberSrc,
+        this.fireNodes.lfoFilter,
+        this.fireNodes.lfoAmp,
+      ].forEach((node) => {
+        try {
+          node.stop();
+          node.disconnect();
+        } catch (_) {}
+      });
       this.fireNodes = null;
     }
 
@@ -498,6 +559,28 @@
       src.start(now, Math.random() * 2, 0.02);
     }
 
+    triggerFireSnap(delayOffset = 0) {
+      const now = this.ctx.currentTime + delayOffset;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 2600 + Math.random() * 3000;
+      bp.Q.value = 4.2;
+
+      const dur = 0.005 + Math.random() * 0.009;
+      const g = this.ctx.createGain();
+      const peak = 0.06 + Math.random() * 0.14;
+      g.gain.setValueAtTime(peak, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.masterGain);
+      src.start(now, Math.random() * 2, dur + 0.01);
+    }
+
     triggerFirePop() {
       const now = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
@@ -505,18 +588,20 @@
 
       const bp = this.ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = 1200 + Math.random() * 2400;
-      bp.Q.value = 3.2;
+      bp.frequency.setValueAtTime(950 + Math.random() * 700, now);
+      bp.frequency.exponentialRampToValueAtTime(320, now + 0.032);
+      bp.Q.value = 2.4;
 
+      const dur = 0.02 + Math.random() * 0.018;
       const g = this.ctx.createGain();
-      const peak = 0.04 + Math.random() * 0.08;
+      const peak = 0.07 + Math.random() * 0.09;
       g.gain.setValueAtTime(peak, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.025 + Math.random() * 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
       src.connect(bp);
       bp.connect(g);
       g.connect(this.masterGain);
-      src.start(now, Math.random() * 2, 0.05);
+      src.start(now, Math.random() * 2, dur + 0.015);
     }
 
     setVolume(v) {
