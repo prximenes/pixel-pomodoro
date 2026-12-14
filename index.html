@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261213f">
+  <link rel="stylesheet" href="styles.css?v=20261213n">
 </head>
 <body>
   <div class="pixel-bg-grid" aria-hidden="true"></div>
@@ -165,28 +165,125 @@
 
           <div class="station-grid" role="group" aria-label="Estações da rádio">
             <button type="button" class="pixel-btn station-btn is-active" data-station="lofi">
-              <span class="ch-tag">CH 01</span>
-              <span class="ch-name" data-i18n="chLofi">LO-FI CHUVA</span>
+              <span class="ch-icon" aria-hidden="true">
+                <!-- Pixel Rain Cloud -->
+                <svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges">
+                  <rect x="5" y="2" width="5" height="2" fill="#e2e8f0"/>
+                  <rect x="3" y="4" width="10" height="4" fill="#cbd5e1"/>
+                  <rect x="2" y="6" width="12" height="3" fill="#94a3b8"/>
+                  <rect x="4" y="10" width="1" height="3" fill="#38bdf8"/>
+                  <rect x="7" y="11" width="1" height="3" fill="#38bdf8"/>
+                  <rect x="11" y="10" width="1" height="3" fill="#38bdf8"/>
+                </svg>
+              </span>
+              <span class="ch-meta">
+                <span class="ch-tag">CH 01</span>
+                <span class="ch-name" data-i18n="chLofi">LO-FI CHUVA</span>
+              </span>
             </button>
+
             <button type="button" class="pixel-btn station-btn" data-station="piano">
-              <span class="ch-tag">CH 02</span>
-              <span class="ch-name" data-i18n="chPiano">PIANO NOITE</span>
+              <span class="ch-icon" aria-hidden="true">
+                <!-- Pixel Mini Piano -->
+                <svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges">
+                  <rect x="1" y="3" width="14" height="10" fill="#0f172a"/>
+                  <rect x="2" y="4" width="12" height="8" fill="#f8fafc"/>
+                  <rect x="4" y="4" width="2" height="5" fill="#0f172a"/>
+                  <rect x="7" y="4" width="2" height="5" fill="#0f172a"/>
+                  <rect x="10" y="4" width="2" height="5" fill="#0f172a"/>
+                  <rect x="5" y="9" width="1" height="3" fill="#cbd5e1"/>
+                  <rect x="8" y="9" width="1" height="3" fill="#cbd5e1"/>
+                  <rect x="11" y="9" width="1" height="3" fill="#cbd5e1"/>
+                </svg>
+              </span>
+              <span class="ch-meta">
+                <span class="ch-tag">CH 02</span>
+                <span class="ch-name" data-i18n="chPiano">PIANO NOITE</span>
+              </span>
             </button>
+
             <button type="button" class="pixel-btn station-btn" data-station="chiptune">
-              <span class="ch-tag">CH 03</span>
-              <span class="ch-name" data-i18n="chChip">8-BIT CALMO</span>
+              <span class="ch-icon" aria-hidden="true">
+                <!-- Pixel Retro Gamepad / Handheld -->
+                <svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges">
+                  <rect x="3" y="1" width="10" height="14" fill="#cbd5e1"/>
+                  <rect x="4" y="2" width="8" height="6" fill="#0f380f"/>
+                  <rect x="5" y="3" width="6" height="4" fill="#8bac0f"/>
+                  <rect x="5" y="10" width="1" height="3" fill="#1e293b"/>
+                  <rect x="4" y="11" width="3" height="1" fill="#1e293b"/>
+                  <rect x="10" y="11" width="1" height="1" fill="#ef4444"/>
+                  <rect x="11" y="10" width="1" height="1" fill="#ef4444"/>
+                </svg>
+              </span>
+              <span class="ch-meta">
+                <span class="ch-tag">CH 03</span>
+                <span class="ch-name" data-i18n="chChip">8-BIT CALMO</span>
+              </span>
             </button>
+
             <button type="button" class="pixel-btn station-btn" data-station="nature">
-              <span class="ch-tag">CH 04</span>
-              <span class="ch-name" data-i18n="chNature">FOGUEIRA</span>
+              <span class="ch-icon" aria-hidden="true">
+                <!-- Pixel Campfire -->
+                <svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges">
+                  <rect x="7" y="2" width="2" height="2" fill="#ef4444"/>
+                  <rect x="5" y="4" width="6" height="3" fill="#f97316"/>
+                  <rect x="4" y="6" width="8" height="4" fill="#ef4444"/>
+                  <rect x="6" y="6" width="4" height="4" fill="#facc15"/>
+                  <rect x="7" y="8" width="2" height="2" fill="#fef9c3"/>
+                  <rect x="2" y="11" width="12" height="2" fill="#78350f"/>
+                  <rect x="4" y="12" width="8" height="2" fill="#92400e"/>
+                </svg>
+              </span>
+              <span class="ch-meta">
+                <span class="ch-tag">CH 04</span>
+                <span class="ch-name" data-i18n="chNature">FOGUEIRA</span>
+              </span>
             </button>
+
             <button type="button" class="pixel-btn station-btn" data-station="library">
-              <span class="ch-tag">CH 05</span>
-              <span class="ch-name" data-i18n="chLibrary">BIBLIOTECA</span>
+              <span class="ch-icon" aria-hidden="true">
+                <!-- Pixel Open Book -->
+                <svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges">
+                  <rect x="1" y="4" width="14" height="9" fill="#92400e"/>
+                  <rect x="2" y="3" width="5" height="9" fill="#fef3c7"/>
+                  <rect x="9" y="3" width="5" height="9" fill="#fef3c7"/>
+                  <rect x="7" y="4" width="2" height="9" fill="#78350f"/>
+                  <rect x="3" y="5" width="3" height="1" fill="#94a3b8"/>
+                  <rect x="3" y="7" width="3" height="1" fill="#94a3b8"/>
+                  <rect x="10" y="5" width="3" height="1" fill="#94a3b8"/>
+                  <rect x="10" y="7" width="3" height="1" fill="#94a3b8"/>
+                </svg>
+              </span>
+              <span class="ch-meta">
+                <span class="ch-tag">CH 05</span>
+                <span class="ch-name" data-i18n="chLibrary">BIBLIOTECA</span>
+              </span>
             </button>
+
             <button type="button" class="pixel-btn station-btn" data-station="ac">
-              <span class="ch-tag">CH 06</span>
-              <span class="ch-name" data-i18n="chAc">AR CONDIC.</span>
+              <span class="ch-icon" aria-hidden="true">
+                <!-- Pixel Window Air Conditioner -->
+                <svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges">
+                  <rect x="1" y="2" width="14" height="9" fill="#e2e8f0"/>
+                  <rect x="1" y="10" width="14" height="1" fill="#94a3b8"/>
+                  <!-- Vent slats -->
+                  <rect x="2" y="4" width="8" height="1" fill="#334155"/>
+                  <rect x="2" y="6" width="8" height="1" fill="#334155"/>
+                  <rect x="2" y="8" width="8" height="1" fill="#334155"/>
+                  <!-- Control dial & green LED -->
+                  <rect x="11" y="4" width="3" height="5" fill="#cbd5e1"/>
+                  <rect x="12" y="5" width="1" height="1" fill="#22c55e"/>
+                  <rect x="12" y="7" width="2" height="2" fill="#475569"/>
+                  <!-- Cool breeze lines -->
+                  <rect x="3" y="12" width="2" height="1" fill="#38bdf8"/>
+                  <rect x="6" y="13" width="2" height="1" fill="#7dd3fc"/>
+                  <rect x="9" y="12" width="2" height="1" fill="#38bdf8"/>
+                </svg>
+              </span>
+              <span class="ch-meta">
+                <span class="ch-tag">CH 06</span>
+                <span class="ch-name" data-i18n="chAc">AR CONDIC.</span>
+              </span>
             </button>
           </div>
 
