@@ -286,49 +286,56 @@
     setupLibraryStation() {
       if (this.libraryNodes || !this.ctx) return;
 
-      // Soft warm library room tone (air + distant quiet hall resonance)
-      const roomSrc = this.ctx.createBufferSource();
-      roomSrc.buffer = this.brownBuffer;
-      roomSrc.loop = true;
+      // Smooth, hiss-free air-conditioner / HVAC airflow (deep low-passed brown noise)
+      const acAirSrc = this.ctx.createBufferSource();
+      acAirSrc.buffer = this.brownBuffer;
+      acAirSrc.loop = true;
 
-      const roomLp = this.ctx.createBiquadFilter();
-      roomLp.type = "lowpass";
-      roomLp.frequency.value = 260;
+      const acLp1 = this.ctx.createBiquadFilter();
+      acLp1.type = "lowpass";
+      acLp1.frequency.value = 145;
+      acLp1.Q.value = 0.6;
 
-      const roomHp = this.ctx.createBiquadFilter();
-      roomHp.type = "highpass";
-      roomHp.frequency.value = 55;
+      const acLp2 = this.ctx.createBiquadFilter();
+      acLp2.type = "lowpass";
+      acLp2.frequency.value = 180;
 
-      const roomGain = this.ctx.createGain();
-      roomGain.gain.value = 0.16;
+      const acHp = this.ctx.createBiquadFilter();
+      acHp.type = "highpass";
+      acHp.frequency.value = 42;
 
-      roomSrc.connect(roomLp);
-      roomLp.connect(roomHp);
-      roomHp.connect(roomGain);
-      roomGain.connect(this.masterGain);
-      roomSrc.start();
+      const acAirGain = this.ctx.createGain();
+      acAirGain.gain.value = 0.22;
 
-      // Very soft airy room presence
-      const airSrc = this.ctx.createBufferSource();
-      airSrc.buffer = this.noiseBuffer;
-      airSrc.loop = true;
+      acAirSrc.connect(acLp1);
+      acLp1.connect(acLp2);
+      acLp2.connect(acHp);
+      acHp.connect(acAirGain);
+      acAirGain.connect(this.masterGain);
+      acAirSrc.start();
 
-      const airBp = this.ctx.createBiquadFilter();
-      airBp.type = "bandpass";
-      airBp.frequency.value = 620;
-      airBp.Q.value = 0.7;
+      // Ultra-soft warm AC compressor hum (60 Hz + 120 Hz subtle sines)
+      const hum1 = this.ctx.createOscillator();
+      hum1.type = "sine";
+      hum1.frequency.value = 60;
+      const hum1Gain = this.ctx.createGain();
+      hum1Gain.gain.value = 0.008;
+      hum1.connect(hum1Gain);
+      hum1Gain.connect(this.masterGain);
+      hum1.start();
 
-      const airGain = this.ctx.createGain();
-      airGain.gain.value = 0.018;
+      const hum2 = this.ctx.createOscillator();
+      hum2.type = "sine";
+      hum2.frequency.value = 120;
+      const hum2Gain = this.ctx.createGain();
+      hum2Gain.gain.value = 0.003;
+      hum2.connect(hum2Gain);
+      hum2Gain.connect(this.masterGain);
+      hum2.start();
 
-      airSrc.connect(airBp);
-      airBp.connect(airGain);
-      airGain.connect(this.masterGain);
-      airSrc.start();
+      this.libraryNodes = { acAirSrc, hum1, hum2 };
 
-      this.libraryNodes = { roomSrc, airSrc };
-
-      // Subtle distant wooden wall-clock tick (1 Hz)
+      // Very gentle distant wooden wall-clock tick (1 Hz)
       let tickToggle = false;
       this.libraryClockTimer = window.setInterval(() => {
         if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
@@ -336,16 +343,18 @@
         this.triggerClockTick(tickToggle);
       }, 1000);
 
-      // Sporadic page turns & soft pencil writing strokes
+      // Natural library foley: pencil writing, page turns, and occasional soft book placement
       this.libraryEventTimer = window.setInterval(() => {
         if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
         const r = Math.random();
-        if (r < 0.34) {
-          this.triggerPageTurn();
-        } else if (r < 0.62) {
+        if (r < 0.36) {
           this.triggerPencilWrite();
+        } else if (r < 0.68) {
+          this.triggerPageTurn();
+        } else if (r < 0.78) {
+          this.triggerBookPlace();
         }
-      }, 3200);
+      }, 2600);
     }
 
     teardownLibraryStation() {
@@ -358,7 +367,7 @@
         this.libraryEventTimer = null;
       }
       if (!this.libraryNodes) return;
-      [this.libraryNodes.roomSrc, this.libraryNodes.airSrc].forEach((node) => {
+      [this.libraryNodes.acAirSrc, this.libraryNodes.hum1, this.libraryNodes.hum2].forEach((node) => {
         try {
           node.stop();
           node.disconnect();
@@ -374,67 +383,99 @@
 
       const bp = this.ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = isTick ? 1150 : 920;
-      bp.Q.value = 4.5;
+      bp.frequency.value = isTick ? 860 : 710;
+      bp.Q.value = 5.5;
 
       const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.022, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+      g.gain.setValueAtTime(0.015, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
 
       src.connect(bp);
       bp.connect(g);
       g.connect(this.masterGain);
-      src.start(now, Math.random() * 2, 0.03);
+      src.start(now, Math.random() * 2, 0.025);
     }
 
     triggerPageTurn() {
       const now = this.ctx.currentTime;
-      const dur = 0.32 + Math.random() * 0.22;
-      const src = this.ctx.createBufferSource();
-      src.buffer = this.noiseBuffer;
-
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.setValueAtTime(1600, now);
-      bp.frequency.exponentialRampToValueAtTime(3400, now + dur * 0.55);
-      bp.frequency.exponentialRampToValueAtTime(1200, now + dur);
-      bp.Q.value = 1.2;
-
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.055, now + dur * 0.35);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      src.connect(bp);
-      bp.connect(g);
-      g.connect(this.masterGain);
-      src.start(now, Math.random() * 1.5, dur + 0.04);
-    }
-
-    triggerPencilWrite() {
-      const now = this.ctx.currentTime;
-      const strokes = 3 + Math.floor(Math.random() * 4);
-      for (let i = 0; i < strokes; i++) {
-        const t = now + i * (0.11 + Math.random() * 0.06);
-        const dur = 0.07 + Math.random() * 0.05;
+      // Two-stage warm paper swish (lift + settle)
+      const stages = [
+        { offset: 0, dur: 0.22, fStart: 950, fMid: 2100, fEnd: 820, gain: 0.055 },
+        { offset: 0.16, dur: 0.24, fStart: 1400, fMid: 1800, fEnd: 680, gain: 0.042 },
+      ];
+      stages.forEach((st) => {
+        const t = now + st.offset;
         const src = this.ctx.createBufferSource();
         src.buffer = this.noiseBuffer;
 
         const bp = this.ctx.createBiquadFilter();
         bp.type = "bandpass";
-        bp.frequency.value = 2400 + Math.random() * 900;
-        bp.Q.value = 2.6;
+        bp.frequency.setValueAtTime(st.fStart, t);
+        bp.frequency.exponentialRampToValueAtTime(st.fMid, t + st.dur * 0.45);
+        bp.frequency.exponentialRampToValueAtTime(st.fEnd, t + st.dur);
+        bp.Q.value = 1.4;
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 2600;
 
         const g = this.ctx.createGain();
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.026, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        g.gain.linearRampToValueAtTime(st.gain, t + st.dur * 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + st.dur);
+
+        src.connect(bp);
+        bp.connect(lp);
+        lp.connect(g);
+        g.connect(this.masterGain);
+        src.start(t, Math.random() * 1.5, st.dur + 0.04);
+      });
+    }
+
+    triggerPencilWrite() {
+      const now = this.ctx.currentTime;
+      const strokes = 4 + Math.floor(Math.random() * 4);
+      let cursor = now;
+      for (let i = 0; i < strokes; i++) {
+        const dur = 0.065 + Math.random() * 0.055;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(1750 + Math.random() * 650, cursor);
+        bp.frequency.linearRampToValueAtTime(2200 + Math.random() * 500, cursor + dur);
+        bp.Q.value = 3.0;
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, cursor);
+        g.gain.linearRampToValueAtTime(0.032 + Math.random() * 0.012, cursor + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, cursor + dur);
 
         src.connect(bp);
         bp.connect(g);
         g.connect(this.masterGain);
-        src.start(t, Math.random() * 2, dur + 0.02);
+        src.start(cursor, Math.random() * 2, dur + 0.02);
+
+        cursor += dur + 0.04 + Math.random() * 0.06;
       }
+    }
+
+    triggerBookPlace() {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(92, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
+
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.055, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.12);
     }
 
     triggerCrackle(level) {
