@@ -47,8 +47,8 @@
       this.station = "lofi";
       this.masterVolume = 0.65;
       this.ambientLevels = {
-        rain: 0.35,
-        vinyl: 0.25,
+        rain: 0.0,
+        vinyl: 0.0,
         brown: 0.0,
       };
 

@@ -200,7 +200,7 @@
         lang: "pt",
         isRunning: false,
         radioPlaying: false,
-        rainLevel: 0.35,
+        rainLevel: 0,
       };
 
       this.frame = 0;
