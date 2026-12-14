@@ -21,7 +21,7 @@
   const I18N = {
     pt: {
       pageTitle: "Pixel Pomodoro — Foco & Rádio Lo-Fi",
-      brandSub: "Foco + Rádio Lo-Fi sem direitos autorais",
+      brandSub: "Foco profundo, sons ambiente e pausas em pixel art",
       themeNight: "NOITE",
       themeCafe: "CAFÉ",
       themeXmas: "NATAL",
@@ -98,7 +98,7 @@
     },
     en: {
       pageTitle: "Pixel Pomodoro — Focus & Lo-Fi Radio",
-      brandSub: "Focus + Copyright-Free Lo-Fi Radio",
+      brandSub: "Deep focus, ambient sounds & pixel-art breaks",
       themeNight: "NIGHT",
       themeCafe: "CAFE",
       themeXmas: "XMAS",
