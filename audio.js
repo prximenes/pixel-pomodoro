@@ -347,54 +347,97 @@
     setupLibraryStation() {
       if (this.libraryNodes || !this.ctx) return;
 
-      // Smooth, hiss-free air-conditioner / HVAC airflow (deep low-passed brown noise)
-      const acAirSrc = this.ctx.createBufferSource();
-      acAirSrc.buffer = this.brownBuffer;
-      acAirSrc.loop = true;
+      // 1. Soft steady window-AC fan breeze (smooth, round airflow — no harsh hiss)
+      const fanSrc = this.ctx.createBufferSource();
+      fanSrc.buffer = this.brownBuffer;
+      fanSrc.loop = true;
 
-      const acLp1 = this.ctx.createBiquadFilter();
-      acLp1.type = "lowpass";
-      acLp1.frequency.value = 145;
-      acLp1.Q.value = 0.6;
+      const fanLp = this.ctx.createBiquadFilter();
+      fanLp.type = "lowpass";
+      fanLp.frequency.value = 340;
+      fanLp.Q.value = 0.5;
 
-      const acLp2 = this.ctx.createBiquadFilter();
-      acLp2.type = "lowpass";
-      acLp2.frequency.value = 180;
+      const fanHp = this.ctx.createBiquadFilter();
+      fanHp.type = "highpass";
+      fanHp.frequency.value = 85;
 
-      const acHp = this.ctx.createBiquadFilter();
-      acHp.type = "highpass";
-      acHp.frequency.value = 42;
+      const fanGain = this.ctx.createGain();
+      fanGain.gain.value = 0.14;
 
-      const acAirGain = this.ctx.createGain();
-      acAirGain.gain.value = 0.22;
+      fanSrc.connect(fanLp);
+      fanLp.connect(fanHp);
+      fanHp.connect(fanGain);
+      fanGain.connect(this.masterGain);
+      fanSrc.start();
 
-      acAirSrc.connect(acLp1);
-      acLp1.connect(acLp2);
-      acLp2.connect(acHp);
-      acHp.connect(acAirGain);
-      acAirGain.connect(this.masterGain);
-      acAirSrc.start();
+      // 2. Classic window-AC warm "ummmmmm" motor hum (smooth 108 Hz + soft 216 Hz)
+      const humFilter = this.ctx.createBiquadFilter();
+      humFilter.type = "lowpass";
+      humFilter.frequency.value = 260;
 
-      // Ultra-soft warm AC compressor hum (60 Hz + 120 Hz subtle sines)
+      const humGain = this.ctx.createGain();
+      humGain.gain.value = 0.032; // starts with compressor gently on
+
       const hum1 = this.ctx.createOscillator();
       hum1.type = "sine";
-      hum1.frequency.value = 60;
-      const hum1Gain = this.ctx.createGain();
-      hum1Gain.gain.value = 0.008;
-      hum1.connect(hum1Gain);
-      hum1Gain.connect(this.masterGain);
-      hum1.start();
+      hum1.frequency.value = 108;
 
       const hum2 = this.ctx.createOscillator();
-      hum2.type = "sine";
-      hum2.frequency.value = 120;
-      const hum2Gain = this.ctx.createGain();
-      hum2Gain.gain.value = 0.003;
-      hum2.connect(hum2Gain);
-      hum2Gain.connect(this.masterGain);
+      hum2.type = "triangle";
+      hum2.frequency.value = 216;
+      const hum2Sub = this.ctx.createGain();
+      hum2Sub.gain.value = 0.16;
+
+      hum1.connect(humFilter);
+      hum2.connect(hum2Sub);
+      hum2Sub.connect(humFilter);
+      humFilter.connect(humGain);
+      humGain.connect(this.masterGain);
+      hum1.start();
       hum2.start();
 
-      this.libraryNodes = { acAirSrc, hum1, hum2 };
+      let compressorOn = true;
+      const triggerCompressorCycle = () => {
+        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        compressorOn = !compressorOn;
+
+        // Subtle thermostat relay click when AC kicks on/off
+        const clickSrc = this.ctx.createBufferSource();
+        clickSrc.buffer = this.noiseBuffer;
+        const clickBp = this.ctx.createBiquadFilter();
+        clickBp.type = "bandpass";
+        clickBp.frequency.value = 1500;
+        clickBp.Q.value = 3.5;
+        const clickG = this.ctx.createGain();
+        clickG.gain.setValueAtTime(0.022, now);
+        clickG.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+        clickSrc.connect(clickBp);
+        clickBp.connect(clickG);
+        clickG.connect(this.masterGain);
+        clickSrc.start(now, Math.random() * 2, 0.02);
+
+        if (compressorOn) {
+          // Compressor kicks in ("dispara"): gentle pitch spin-up + warm ummmm
+          hum1.frequency.setValueAtTime(92, now);
+          hum1.frequency.exponentialRampToValueAtTime(108, now + 0.65);
+          hum2.frequency.setValueAtTime(184, now);
+          hum2.frequency.exponentialRampToValueAtTime(216, now + 0.65);
+          humGain.gain.setTargetAtTime(0.032, now, 0.25);
+          fanGain.gain.setTargetAtTime(0.15, now, 0.3);
+        } else {
+          // Compressor winds down ("desarma"): stays only on quiet fan breeze
+          hum1.frequency.setTargetAtTime(96, now, 0.35);
+          hum2.frequency.setTargetAtTime(192, now, 0.35);
+          humGain.gain.setTargetAtTime(0.007, now, 0.4);
+          fanGain.gain.setTargetAtTime(0.10, now, 0.4);
+        }
+      };
+
+      // Toggle compressor every 22s (authentic cozy window-AC cycle)
+      this.libraryAcCycleTimer = window.setInterval(triggerCompressorCycle, 22000);
+
+      this.libraryNodes = { fanSrc, hum1, hum2 };
 
       // Very gentle distant wooden wall-clock tick (1 Hz)
       let tickToggle = false;
@@ -419,6 +462,10 @@
     }
 
     teardownLibraryStation() {
+      if (this.libraryAcCycleTimer) {
+        clearInterval(this.libraryAcCycleTimer);
+        this.libraryAcCycleTimer = null;
+      }
       if (this.libraryClockTimer) {
         clearInterval(this.libraryClockTimer);
         this.libraryClockTimer = null;
@@ -428,7 +475,7 @@
         this.libraryEventTimer = null;
       }
       if (!this.libraryNodes) return;
-      [this.libraryNodes.acAirSrc, this.libraryNodes.hum1, this.libraryNodes.hum2].forEach((node) => {
+      [this.libraryNodes.fanSrc, this.libraryNodes.hum1, this.libraryNodes.hum2].forEach((node) => {
         try {
           node.stop();
           node.disconnect();
