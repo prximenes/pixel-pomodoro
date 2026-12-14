@@ -25,7 +25,12 @@
     library: {
       id: "library",
       title: "CH 05 · BIBLIOTECA",
-      subtitle: "Sala silenciosa + páginas, lápis e relógio",
+      subtitle: "Páginas virando, lápis no papel e relógio",
+    },
+    ac: {
+      id: "ac",
+      title: "CH 06 · AR CONDICIONADO",
+      subtitle: "Ar-condicionado de janela com disparo do compressor",
     },
   };
 
@@ -62,9 +67,11 @@
       this.crackleTimer = null;
       this.fireTimer = null;
       this.fireNodes = null;
-      this.libraryNodes = null;
       this.libraryClockTimer = null;
       this.libraryEventTimer = null;
+      this.acNodes = null;
+      this.acKickTimer = null;
+      this.acCycleTimer = null;
     }
 
     ensureContext() {
@@ -345,7 +352,45 @@
     }
 
     setupLibraryStation() {
-      if (this.libraryNodes || !this.ctx) return;
+      if (this.libraryClockTimer || !this.ctx) return;
+
+      // Pure quiet library foley (no AC): gentle distant wall-clock tick + pencil + pages + book
+      let tickToggle = false;
+      this.libraryClockTimer = window.setInterval(() => {
+        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
+        tickToggle = !tickToggle;
+        this.triggerClockTick(tickToggle);
+      }, 1000);
+
+      // Kick off an immediate gentle page/pencil event so the channel feels alive right away
+      this.triggerPageTurn();
+
+      this.libraryEventTimer = window.setInterval(() => {
+        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
+        const r = Math.random();
+        if (r < 0.42) {
+          this.triggerPencilWrite();
+        } else if (r < 0.78) {
+          this.triggerPageTurn();
+        } else if (r < 0.90) {
+          this.triggerBookPlace();
+        }
+      }, 2200);
+    }
+
+    teardownLibraryStation() {
+      if (this.libraryClockTimer) {
+        clearInterval(this.libraryClockTimer);
+        this.libraryClockTimer = null;
+      }
+      if (this.libraryEventTimer) {
+        clearInterval(this.libraryEventTimer);
+        this.libraryEventTimer = null;
+      }
+    }
+
+    setupAcStation() {
+      if (this.acNodes || !this.ctx) return;
 
       // 1. Very light, airy fan breeze (kept subtle so it never feels like harsh noise)
       const fanSrc = this.ctx.createBufferSource();
@@ -377,7 +422,7 @@
       compFilter.Q.value = 1.1;
 
       const compGain = this.ctx.createGain();
-      compGain.gain.value = 0.004; // Starts in quiet fan-only mode, then kicks on after 4s!
+      compGain.gain.value = 0.004;
 
       const hum60 = this.ctx.createOscillator();
       hum60.type = "sine";
@@ -427,7 +472,6 @@
       };
 
       const playStartupThump = (now) => {
-        // Classic window-AC chassis "TUM!" jolt when compressor engages
         const thumpOsc = this.ctx.createOscillator();
         thumpOsc.type = "sine";
         thumpOsc.frequency.setValueAtTime(88, now);
@@ -444,14 +488,13 @@
       };
 
       const toggleCompressor = () => {
-        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
+        if (!this.isPlaying || this.station !== "ac" || !this.ctx) return;
         const now = this.ctx.currentTime;
         compressorOn = !compressorOn;
 
         playRelayClick(now);
 
         if (compressorOn) {
-          // Compressor KICKS ON ("dispara"): click -> chassis thump -> smooth spin-up into warm VUUUUMMM
           playStartupThump(now + 0.025);
 
           hum60.frequency.cancelScheduledValues(now);
@@ -468,7 +511,6 @@
           compGain.gain.setTargetAtTime(0.072, now + 0.04, 0.22);
           fanGain.gain.setTargetAtTime(0.07, now + 0.05, 0.25);
         } else {
-          // Compressor WINDS DOWN ("desarma"): smooth pitch drop into peaceful quiet fan breeze
           hum60.frequency.cancelScheduledValues(now);
           hum120.frequency.cancelScheduledValues(now);
           hum180.frequency.cancelScheduledValues(now);
@@ -482,66 +524,37 @@
         }
       };
 
-      // Kick on 3.5 seconds after tuning in so you immediately hear the AC engage, then cycle every 20s
-      this.libraryAcKickTimer = window.setTimeout(() => {
+      // Kick on 3.5s after tuning in, then cycle every 20s
+      this.acKickTimer = window.setTimeout(() => {
         toggleCompressor();
-        this.libraryAcCycleTimer = window.setInterval(toggleCompressor, 20000);
+        this.acCycleTimer = window.setInterval(toggleCompressor, 20000);
       }, 3500);
 
-      this.libraryNodes = { fanSrc, hum60, hum120, hum180 };
-
-      // Very gentle distant wooden wall-clock tick (1 Hz)
-      let tickToggle = false;
-      this.libraryClockTimer = window.setInterval(() => {
-        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
-        tickToggle = !tickToggle;
-        this.triggerClockTick(tickToggle);
-      }, 1000);
-
-      // Natural library foley: pencil writing, page turns, and occasional soft book placement
-      this.libraryEventTimer = window.setInterval(() => {
-        if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
-        const r = Math.random();
-        if (r < 0.36) {
-          this.triggerPencilWrite();
-        } else if (r < 0.68) {
-          this.triggerPageTurn();
-        } else if (r < 0.78) {
-          this.triggerBookPlace();
-        }
-      }, 2600);
+      this.acNodes = { fanSrc, hum60, hum120, hum180 };
     }
 
-    teardownLibraryStation() {
-      if (this.libraryAcKickTimer) {
-        clearTimeout(this.libraryAcKickTimer);
-        this.libraryAcKickTimer = null;
+    teardownAcStation() {
+      if (this.acKickTimer) {
+        clearTimeout(this.acKickTimer);
+        this.acKickTimer = null;
       }
-      if (this.libraryAcCycleTimer) {
-        clearInterval(this.libraryAcCycleTimer);
-        this.libraryAcCycleTimer = null;
+      if (this.acCycleTimer) {
+        clearInterval(this.acCycleTimer);
+        this.acCycleTimer = null;
       }
-      if (this.libraryClockTimer) {
-        clearInterval(this.libraryClockTimer);
-        this.libraryClockTimer = null;
-      }
-      if (this.libraryEventTimer) {
-        clearInterval(this.libraryEventTimer);
-        this.libraryEventTimer = null;
-      }
-      if (!this.libraryNodes) return;
+      if (!this.acNodes) return;
       [
-        this.libraryNodes.fanSrc,
-        this.libraryNodes.hum60,
-        this.libraryNodes.hum120,
-        this.libraryNodes.hum180,
+        this.acNodes.fanSrc,
+        this.acNodes.hum60,
+        this.acNodes.hum120,
+        this.acNodes.hum180,
       ].forEach((node) => {
         try {
           node.stop();
           node.disconnect();
         } catch (_) {}
       });
-      this.libraryNodes = null;
+      this.acNodes = null;
     }
 
     triggerClockTick(isTick) {
@@ -749,6 +762,11 @@
         } else {
           this.teardownLibraryStation();
         }
+        if (stationId === "ac") {
+          this.setupAcStation();
+        } else {
+          this.teardownAcStation();
+        }
       }
     }
 
@@ -787,6 +805,8 @@
         this.setupFireStation();
       } else if (this.station === "library") {
         this.setupLibraryStation();
+      } else if (this.station === "ac") {
+        this.setupAcStation();
       }
 
       this.schedulerId = window.setInterval(() => this.scheduler(), 45);
@@ -802,6 +822,7 @@
       this.teardownAmbientLayers();
       this.teardownFireStation();
       this.teardownLibraryStation();
+      this.teardownAcStation();
     }
 
     toggle() {
