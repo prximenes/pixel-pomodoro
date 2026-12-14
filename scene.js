@@ -251,6 +251,27 @@
         spawnTimer: 1.0,
         obstacles: [],
       };
+
+      // Full-cycle celebration confetti particles
+      this.celebrationTimer = 0;
+      this.confetti = [];
+    }
+
+    triggerCelebration() {
+      this.celebrationTimer = 4.6;
+      const colors = ["#ef4444", "#facc15", "#4ade80", "#38bdf8", "#f472b6", "#f8fafc"];
+      this.confetti = Array.from({ length: 48 }, () => {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = 42 + Math.random() * 88;
+        return {
+          x: 70 + Math.random() * 20,
+          y: 52 + Math.random() * 10,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 20,
+          size: Math.random() < 0.5 ? 2 : 1,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        };
+      });
     }
 
     setState(partial) {
@@ -320,6 +341,10 @@
           this.drawBreakGame();
         } else {
           this.drawFocusScene();
+        }
+
+        if (this.celebrationTimer > 0) {
+          this.updateAndDrawCelebration(dt);
         }
 
         this.drawEqualizer();
@@ -836,6 +861,29 @@
         this.drawText(msg1, Math.floor((160 - this.measureText(msg1)) / 2), 31, p.hudAccent);
         this.drawText(msg2, Math.floor((160 - this.measureText(msg2)) / 2), 40, p.hudText);
       }
+    }
+
+    updateAndDrawCelebration(dt) {
+      const p = PALETTES[this.state.theme] || PALETTES["lofi-night"];
+      this.celebrationTimer = Math.max(0, this.celebrationTimer - dt);
+
+      // Update & draw pixel confetti
+      this.confetti.forEach((c) => {
+        c.vy += 120 * dt;
+        c.vx *= 0.99;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        if (c.y < 92 && c.x > -4 && c.x < 164) {
+          this.px(c.x, c.y, c.size, c.size, c.color);
+        }
+      });
+
+      // Festive pixel banner at top
+      const banner = this.state.lang === "en" ? "CYCLE COMPLETE!" : "CICLO COMPLETO!";
+      const bw = this.measureText(banner) + 10;
+      const bx = Math.floor((160 - bw) / 2);
+      this.px(bx, 16, bw, 11, p.hudBg);
+      this.drawText(banner, bx + 5, 19, this.frame % 4 < 2 ? p.hudAccent : p.hudText);
     }
 
     drawEqualizer() {

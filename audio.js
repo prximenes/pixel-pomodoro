@@ -1143,6 +1143,48 @@
       });
     }
 
+    // 8-bit RPG Victory Fanfare for completing a full 4-pomodoro cycle
+    playVictoryFanfare() {
+      this.ensureContext();
+      const now = this.ctx.currentTime + 0.02;
+      const melody = [
+        { f: 523.25, t: 0.00, d: 0.12 }, // C5
+        { f: 659.25, t: 0.11, d: 0.12 }, // E5
+        { f: 783.99, t: 0.22, d: 0.12 }, // G5
+        { f: 1046.5, t: 0.34, d: 0.24 }, // C6
+        { f: 783.99, t: 0.60, d: 0.12 }, // G5
+        { f: 1046.5, t: 0.74, d: 0.52 }, // C6 (sustained)
+      ];
+      melody.forEach((n) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+
+        const sub = this.ctx.createOscillator();
+        sub.type = "triangle";
+        sub.frequency.setValueAtTime(n.f / 2, now + n.t);
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 2600;
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now + n.t);
+        g.gain.linearRampToValueAtTime(0.095, now + n.t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+
+        osc.connect(lp);
+        sub.connect(lp);
+        lp.connect(g);
+        g.connect(this.ctx.destination);
+
+        osc.start(now + n.t);
+        sub.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.04);
+        sub.stop(now + n.t + n.d + 0.04);
+      });
+    }
+
     // Soft 8-bit jump sound for break mini-game
     playJumpSfx() {
       this.ensureContext();

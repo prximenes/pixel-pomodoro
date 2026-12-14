@@ -518,10 +518,6 @@
       isRunning = false;
       endTimestamp = null;
 
-      if (!skipped && config.alarmSound) {
-        radio.playAlarm();
-      }
-
       if (mode === "focus") {
         if (!skipped) {
           stats.completedToday++;
@@ -529,13 +525,26 @@
           localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
         }
         completedInCycle++;
-        if (completedInCycle >= config.cyclesBeforeLong) {
+        const isFullCycle = completedInCycle >= config.cyclesBeforeLong;
+
+        if (!skipped && config.alarmSound) {
+          if (isFullCycle) radio.playVictoryFanfare();
+          else radio.playAlarm();
+        }
+        if (!skipped && isFullCycle) {
+          scene.triggerCelebration();
+        }
+
+        if (isFullCycle) {
           completedInCycle = 0;
           switchMode("long", !skipped && config.autoStart);
         } else {
           switchMode("short", !skipped && config.autoStart);
         }
       } else {
+        if (!skipped && config.alarmSound) {
+          radio.playAlarm();
+        }
         switchMode("focus", !skipped && config.autoStart);
       }
     }
