@@ -435,26 +435,27 @@
 
       this.fireNodes = { flameSrc, emberSrc, lfoFilter, lfoAmp };
 
-      // 3. Varied wood crackles, dry snaps (clusters), and warm sap pops
-      this.fireTimer = window.setInterval(() => {
+      // 3. Organic non-periodic wood crackles, dry snaps (clusters), and warm sap pops
+      const scheduleFireEvent = () => {
         if (!this.isPlaying || this.station !== "nature" || !this.ctx) return;
         const r = Math.random();
-        if (r < 0.48) {
-          // Crisp dry wood crackle (1 to 3 rapid micro-snaps)
+        if (r < 0.55) {
           const burst = 1 + (Math.random() < 0.45 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0);
           for (let i = 0; i < burst; i++) {
-            this.triggerFireSnap(i * (0.018 + Math.random() * 0.032));
+            this.triggerFireSnap(i * (0.016 + Math.random() * 0.036));
           }
-        } else if (r < 0.68) {
-          // Deeper warm log/sap pop
+        } else if (r < 0.80) {
           this.triggerFirePop();
         }
-      }, 145);
+        const nextMs = 70 + Math.random() * 320;
+        this.fireTimer = window.setTimeout(scheduleFireEvent, nextMs);
+      };
+      this.fireTimer = window.setTimeout(scheduleFireEvent, 120 + Math.random() * 180);
     }
 
     teardownFireStation() {
       if (this.fireTimer) {
-        clearInterval(this.fireTimer);
+        clearTimeout(this.fireTimer);
         this.fireTimer = null;
       }
       if (!this.fireNodes) return;
@@ -475,7 +476,7 @@
     setupLibraryStation() {
       if (this.libraryClockTimer || !this.ctx) return;
 
-      // Pure quiet library foley (no AC): gentle distant wall-clock tick + pencil + pages + book
+      // Pure quiet library foley (no AC): gentle distant wall-clock tick + natural randomized events
       let tickToggle = false;
       this.libraryClockTimer = window.setInterval(() => {
         if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
@@ -483,20 +484,24 @@
         this.triggerClockTick(tickToggle);
       }, 1000);
 
-      // Kick off an immediate gentle page/pencil event so the channel feels alive right away
-      this.triggerPageTurn();
-
-      this.libraryEventTimer = window.setInterval(() => {
+      // Gentle welcome cue after ~0.8–1.6s, then truly organic random pauses (3.5s to 11s)
+      const scheduleLibraryEvent = () => {
         if (!this.isPlaying || this.station !== "library" || !this.ctx) return;
         const r = Math.random();
-        if (r < 0.42) {
+        if (r < 0.44) {
           this.triggerPencilWrite();
-        } else if (r < 0.78) {
+        } else if (r < 0.84) {
           this.triggerPageTurn();
-        } else if (r < 0.90) {
+        } else {
           this.triggerBookPlace();
         }
-      }, 2200);
+        // Occasional quick follow-up (e.g. flipping two pages) or long peaceful silence
+        const nextMs = Math.random() < 0.22
+          ? 1200 + Math.random() * 1400
+          : 3800 + Math.random() * 7500;
+        this.libraryEventTimer = window.setTimeout(scheduleLibraryEvent, nextMs);
+      };
+      this.libraryEventTimer = window.setTimeout(scheduleLibraryEvent, 800 + Math.random() * 900);
     }
 
     teardownLibraryStation() {
@@ -505,7 +510,7 @@
         this.libraryClockTimer = null;
       }
       if (this.libraryEventTimer) {
-        clearInterval(this.libraryEventTimer);
+        clearTimeout(this.libraryEventTimer);
         this.libraryEventTimer = null;
       }
     }
@@ -645,11 +650,17 @@
         }
       };
 
-      // Kick on 3.5s after tuning in, then cycle every 20s
-      this.acKickTimer = window.setTimeout(() => {
+      // Natural, realistic window-AC cycling:
+      // Initial kick-on after 4–8s, then stays ON for 55–105s and rests in quiet fan mode for 30–60s
+      const scheduleNextAcToggle = () => {
+        if (!this.isPlaying || this.station !== "ac" || !this.ctx) return;
         toggleCompressor();
-        this.acCycleTimer = window.setInterval(toggleCompressor, 20000);
-      }, 3500);
+        const waitMs = compressorOn
+          ? 55000 + Math.random() * 50000 // Compressor runs 55s..105s
+          : 30000 + Math.random() * 30000; // Fan-only rest 30s..60s
+        this.acCycleTimer = window.setTimeout(scheduleNextAcToggle, waitMs);
+      };
+      this.acKickTimer = window.setTimeout(scheduleNextAcToggle, 4000 + Math.random() * 4000);
 
       this.acNodes = { fanSrc, hum60, hum120, hum180 };
     }
@@ -660,7 +671,7 @@
         this.acKickTimer = null;
       }
       if (this.acCycleTimer) {
-        clearInterval(this.acCycleTimer);
+        clearTimeout(this.acCycleTimer);
         this.acCycleTimer = null;
       }
       if (!this.acNodes) return;
