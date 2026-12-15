@@ -42,6 +42,7 @@
     Y: ["101", "101", "010", "010", "010"],
     Z: ["111", "001", "010", "100", "111"],
     "!": ["010", "010", "010", "000", "010"],
+    ":": ["000", "010", "000", "010", "000"],
     "/": ["001", "001", "010", "100", "100"],
     "^": ["010", "101", "010", "010", "010"],
     " ": ["000", "000", "000", "000", "000"],
@@ -470,6 +471,9 @@
       this.px(48, 9, 2, 44, p.windowFrame);
       this.px(13, 30, 72, 2, p.windowFrame);
 
+      // Wall Calendar showing today's real date (month + day)
+      this.drawWallCalendar(p);
+
       // Christmas festive lights & mini tree on shelf
       if (this.state.theme === "christmas") {
         const lightColors = ["#ef4444", "#fbbf24", "#4ade80", "#38bdf8"];
@@ -498,6 +502,61 @@
         this.px(tx + 2, ty + 13, 1, 1, f % 6 < 3 ? "#38bdf8" : "#ef4444");
         this.px(tx + 8, ty + 13, 1, 1, f % 6 < 3 ? "#ef4444" : "#fbbf24");
       }
+    }
+
+    drawWallCalendar(p) {
+      const now = new Date();
+      const monthsPt = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+      const monthsEn = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const monthStr = (this.state.lang === "en" ? monthsEn : monthsPt)[now.getMonth()];
+      const dayStr = String(now.getDate()).padStart(2, "0");
+
+      const cx = 106;
+      const cy = 34;
+      const isGb = this.state.theme === "gameboy";
+      const headerCol = isGb ? "#0f380f" : "#dc2626";
+      const paperCol = isGb ? "#9bbc0f" : "#f8fafc";
+      const inkCol = isGb ? "#0f380f" : "#1e1b38";
+      const headerTxt = isGb ? "#9bbc0f" : "#ffffff";
+
+      // Drop shadow
+      this.px(cx + 1, cy + 1, 17, 16, p.wallShade);
+      // Red/dark header
+      this.px(cx, cy, 17, 7, headerCol);
+      // Paper body
+      this.px(cx, cy + 7, 17, 9, paperCol);
+      // Tiny binder pins
+      this.px(cx + 3, cy - 1, 2, 2, p.windowFrame);
+      this.px(cx + 12, cy - 1, 2, 2, p.windowFrame);
+
+      // Month label in header & day number on paper
+      this.drawText(monthStr, cx + 3, cy + 1, headerTxt);
+      this.drawText(dayStr, cx + 5, cy + 9, inkCol);
+    }
+
+    drawDeskClock(p) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const showColon = now.getSeconds() % 2 === 0;
+
+      const x = 116;
+      const y = 55;
+      // Retro digital desk clock casing & screen
+      this.px(x, y, 21, 9, p.monitor);
+      this.px(x + 1, y + 1, 19, 7, p.screen);
+      // Tiny feet
+      this.px(x + 2, y + 9, 2, 1, p.windowFrame);
+      this.px(x + 17, y + 9, 2, 1, p.windowFrame);
+
+      // Digits HH:MM (compact 1px spacing around colon so it fits crisply inside 19px)
+      const digitCol = p.screenText;
+      this.drawText(hh, x + 2, y + 2, digitCol);
+      if (showColon) {
+        this.px(x + 10, y + 3, 1, 1, digitCol);
+        this.px(x + 10, y + 5, 1, 1, digitCol);
+      }
+      this.drawText(mm, x + 12, y + 2, digitCol);
     }
 
     // --- Focus Mode: Cozy Study Desk ---
@@ -563,12 +622,15 @@
         });
       }
 
-      // Steaming Coffee Mug
-      this.px(108, 56, 8, 8, p.mug);
-      this.px(116, 58, 2, 4, p.mug);
+      // Steaming Coffee Mug (nudged slightly left to make room for the desk clock)
+      this.px(103, 56, 8, 8, p.mug);
+      this.px(111, 58, 2, 4, p.mug);
       const sShift = f % 6;
-      this.px(110 + (sShift % 2), 52 - (sShift % 3), 1, 2, p.steam);
-      this.px(113 - (sShift % 2), 50 - ((sShift + 2) % 3), 1, 2, p.steam);
+      this.px(105 + (sShift % 2), 52 - (sShift % 3), 1, 2, p.steam);
+      this.px(108 - (sShift % 2), 50 - ((sShift + 2) % 3), 1, 2, p.steam);
+
+      // Live Digital Pixel Clock on desk (HH:MM)
+      this.drawDeskClock(p);
 
       // Cute Pixel Cat sitting on desk
       const cx = 42;
