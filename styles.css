@@ -640,6 +640,25 @@ html[data-theme="gameboy"] .radio-station-sub {
   margin-bottom: 14px;
 }
 
+.radio-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.radio-btn-row #btnRadioToggle {
+  flex: 1;
+}
+
+.radio-btn-row #btnRadioNext {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+}
+
+.radio-btn-row #btnRadioNext:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .volume-control {
   display: flex;
   align-items: center;

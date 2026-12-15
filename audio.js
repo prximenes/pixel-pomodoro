@@ -38,6 +38,122 @@
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  const KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+  // Curated chord progression banks (in C major / A minor, transposed dynamically per track)
+  const LOFI_PROGS = [
+    [
+      { root: 53, notes: [60, 64, 67, 69] }, // Fmaj7
+      { root: 52, notes: [59, 62, 67, 71] }, // Em7
+      { root: 50, notes: [57, 60, 65, 69] }, // Dm7
+      { root: 48, notes: [55, 59, 64, 67] }, // Cmaj7
+    ],
+    [
+      { root: 50, notes: [57, 60, 64, 69] }, // Dm9
+      { root: 55, notes: [59, 62, 65, 69] }, // G13
+      { root: 48, notes: [55, 59, 62, 64] }, // Cmaj9
+      { root: 57, notes: [60, 64, 67, 71] }, // Am9
+    ],
+    [
+      { root: 57, notes: [60, 64, 67, 71] }, // Am9
+      { root: 53, notes: [60, 64, 67, 69] }, // Fmaj7
+      { root: 50, notes: [57, 60, 64, 67] }, // Dm11
+      { root: 52, notes: [59, 62, 67, 71] }, // Em7
+    ],
+    [
+      { root: 48, notes: [55, 59, 62, 64] }, // Cmaj9
+      { root: 52, notes: [59, 62, 67, 71] }, // Em7
+      { root: 57, notes: [60, 64, 67, 71] }, // Am9
+      { root: 53, notes: [60, 64, 67, 69] }, // Fmaj7
+    ],
+    [
+      { root: 53, notes: [57, 60, 64, 67] }, // Fmaj9
+      { root: 55, notes: [59, 62, 64, 69] }, // G6/9
+      { root: 52, notes: [59, 62, 67, 71] }, // Em7
+      { root: 57, notes: [60, 64, 67, 71] }, // Am9
+    ],
+  ];
+
+  const LOFI_GROOVES = [
+    { kicks: [0, 10], altKicks: [7], snares: [4, 12], ghosts: [15], hatStep: 2 },
+    { kicks: [0, 6, 10], altKicks: [14], snares: [4, 12], ghosts: [9], hatStep: 2 },
+    { kicks: [0, 8, 10], altKicks: [3], snares: [4, 12], ghosts: [7, 15], hatStep: 2 },
+    { kicks: [0, 11], altKicks: [6], snares: [4, 12], ghosts: [14], hatStep: 4 },
+  ];
+
+  const PIANO_PROGS = [
+    [
+      [57, 64, 67, 71, 74], // Am9
+      [53, 60, 64, 69, 72], // Fmaj7
+      [48, 55, 60, 64, 67], // Cmaj7
+      [55, 62, 67, 71, 74], // Gmaj
+    ],
+    [
+      [48, 55, 60, 62, 64], // Cmaj9
+      [52, 59, 64, 67, 71], // Em7
+      [53, 60, 64, 67, 69], // Fmaj9
+      [50, 57, 60, 64, 69], // Dm9
+    ],
+    [
+      [53, 60, 64, 69, 72], // Fmaj7
+      [55, 62, 67, 69, 71], // G6
+      [57, 64, 67, 71, 72], // Am7
+      [52, 59, 62, 67, 71], // Em7
+    ],
+    [
+      [50, 57, 60, 64, 69], // Dm9
+      [57, 64, 67, 71, 74], // Am9
+      [53, 60, 64, 67, 72], // Fmaj9
+      [48, 55, 59, 62, 64], // Cmaj9
+    ],
+    [
+      [57, 64, 69, 71, 76], // Amadd9
+      [55, 62, 67, 71, 74], // G
+      [53, 60, 65, 69, 72], // F
+      [52, 59, 64, 67, 71], // Em7
+    ],
+  ];
+
+  const PIANO_PATTERNS = [
+    [0, 2, 3, 4, 2, 3, 1, 4],
+    [0, 1, 2, 4, 3, 2, 1, 2],
+    [0, 3, 2, 4, 1, 4, 2, 3],
+    [0, 2, 4, 3, 2, 4, 1, 3],
+  ];
+
+  const CHIP_PROGS = [
+    [
+      { bass: 48, arp: [60, 64, 67, 72] }, // C
+      { bass: 45, arp: [57, 60, 64, 69] }, // Am
+      { bass: 41, arp: [53, 57, 60, 65] }, // F
+      { bass: 43, arp: [55, 59, 62, 67] }, // G
+    ],
+    [
+      { bass: 45, arp: [57, 60, 64, 67] }, // Am7
+      { bass: 41, arp: [53, 57, 60, 64] }, // Fmaj7
+      { bass: 48, arp: [60, 64, 67, 71] }, // Cmaj7
+      { bass: 43, arp: [55, 59, 62, 67] }, // G
+    ],
+    [
+      { bass: 41, arp: [53, 57, 60, 64] }, // Fmaj7
+      { bass: 43, arp: [55, 59, 62, 67] }, // G
+      { bass: 40, arp: [52, 55, 59, 64] }, // Em
+      { bass: 45, arp: [57, 60, 64, 69] }, // Am
+    ],
+    [
+      { bass: 48, arp: [60, 64, 67, 72] }, // C
+      { bass: 43, arp: [55, 59, 62, 67] }, // G
+      { bass: 45, arp: [57, 60, 64, 69] }, // Am
+      { bass: 41, arp: [53, 57, 60, 65] }, // F
+    ],
+  ];
+
+  const PENTATONIC_OFFSETS = [0, 2, 4, 7, 9, 12, 14, 16];
+
   class PixelRadioEngine {
     constructor() {
       this.ctx = null;
@@ -61,6 +177,11 @@
       this.nextStepTime = 0;
       this.stepIndex = 0;
       this.barIndex = 0;
+
+      // Generative track state (evolves across sections & switches tracks automatically)
+      this.trackCount = 0;
+      this.track = null;
+      this.onTrackChange = null;
 
       // Persistent ambient nodes
       this.ambientNodes = null;
@@ -744,11 +865,114 @@
       }
     }
 
+    isMusicalStation(id = this.station) {
+      return id === "lofi" || id === "piano" || id === "chiptune";
+    }
+
+    generateTrack(stationId = this.station) {
+      this.trackCount++;
+      const transpose = pick([-4, -2, 0, 2, 3, 5]);
+      const keyIdx = ((transpose % 12) + 12) % 12;
+      const keyName = KEY_NAMES[keyIdx];
+
+      if (stationId === "lofi") {
+        const idxA = Math.floor(Math.random() * LOFI_PROGS.length);
+        let idxB = Math.floor(Math.random() * LOFI_PROGS.length);
+        if (idxB === idxA) idxB = (idxA + 1) % LOFI_PROGS.length;
+        this.track = {
+          number: this.trackCount,
+          station: "lofi",
+          transpose,
+          keyName,
+          bpm: 69 + Math.floor(Math.random() * 11), // 69..79 BPM
+          progA: LOFI_PROGS[idxA],
+          progB: LOFI_PROGS[idxB],
+          groove: pick(LOFI_GROOVES),
+          barsPerTrack: 24,
+          melIdx: 2 + Math.floor(Math.random() * 3),
+        };
+      } else if (stationId === "piano") {
+        const idxA = Math.floor(Math.random() * PIANO_PROGS.length);
+        let idxB = Math.floor(Math.random() * PIANO_PROGS.length);
+        if (idxB === idxA) idxB = (idxA + 1) % PIANO_PROGS.length;
+        this.track = {
+          number: this.trackCount,
+          station: "piano",
+          transpose,
+          keyName,
+          bpm: 54 + Math.floor(Math.random() * 14), // 54..67 BPM
+          progA: PIANO_PROGS[idxA],
+          progB: PIANO_PROGS[idxB],
+          patA: pick(PIANO_PATTERNS),
+          patB: pick(PIANO_PATTERNS),
+          barsPerTrack: 20,
+          melIdx: 3,
+        };
+      } else if (stationId === "chiptune") {
+        const idxA = Math.floor(Math.random() * CHIP_PROGS.length);
+        let idxB = Math.floor(Math.random() * CHIP_PROGS.length);
+        if (idxB === idxA) idxB = (idxA + 1) % CHIP_PROGS.length;
+        this.track = {
+          number: this.trackCount,
+          station: "chiptune",
+          transpose,
+          keyName,
+          bpm: 80 + Math.floor(Math.random() * 15), // 80..94 BPM
+          progA: CHIP_PROGS[idxA],
+          progB: CHIP_PROGS[idxB],
+          arpDir: pick(["up", "down", "bounce"]),
+          barsPerTrack: 24,
+          melIdx: 2,
+          motif: this.createChipMotif(),
+        };
+      } else {
+        this.track = null;
+      }
+
+      if (this.onTrackChange) {
+        this.onTrackChange(this.getTrackInfo());
+      }
+    }
+
+    createChipMotif() {
+      // Generates a cozy 16-step melodic motif with natural rests
+      const motif = new Array(16).fill(null);
+      let idx = 2 + Math.floor(Math.random() * 3);
+      for (let s = 0; s < 16; s += 2) {
+        if (Math.random() < 0.62) {
+          motif[s] = idx;
+          const delta = pick([-2, -1, 0, 1, 1, 2]);
+          idx = Math.max(0, Math.min(PENTATONIC_OFFSETS.length - 1, idx + delta));
+        }
+      }
+      return motif;
+    }
+
+    getTrackInfo() {
+      if (!this.track || !this.isMusicalStation()) return null;
+      return {
+        number: this.track.number,
+        keyName: this.track.keyName,
+        bpm: this.track.bpm,
+      };
+    }
+
+    nextTrack() {
+      if (!this.isMusicalStation()) return;
+      this.stepIndex = 0;
+      this.barIndex = 0;
+      this.generateTrack(this.station);
+      if (this.isPlaying && this.ctx) {
+        this.nextStepTime = this.ctx.currentTime + 0.08;
+      }
+    }
+
     setStation(stationId) {
       if (!STATIONS[stationId]) return;
       this.station = stationId;
       this.stepIndex = 0;
       this.barIndex = 0;
+      this.generateTrack(stationId);
 
       if (this.isPlaying) {
         this.applyStationProfile();
@@ -797,6 +1021,9 @@
       this.isPlaying = true;
       this.stepIndex = 0;
       this.barIndex = 0;
+      if (!this.track || this.track.station !== this.station) {
+        this.generateTrack(this.station);
+      }
       this.nextStepTime = this.ctx.currentTime + 0.06;
 
       this.applyStationProfile();
@@ -835,9 +1062,10 @@
     }
 
     getStepDuration() {
-      if (this.station === "lofi") return 60 / 75 / 4; // 16th note at 75 BPM
-      if (this.station === "piano") return 60 / 62 / 2; // 8th note at 62 BPM
-      if (this.station === "chiptune") return 60 / 88 / 4; // 16th note at 88 BPM
+      const bpm = this.track && this.track.bpm ? this.track.bpm : 75;
+      if (this.station === "lofi") return 60 / bpm / 4; // 16th note
+      if (this.station === "piano") return 60 / bpm / 2; // 8th note
+      if (this.station === "chiptune") return 60 / bpm / 4; // 16th note
       return 0.5;
     }
 
@@ -855,11 +1083,16 @@
         if (this.stepIndex >= stepsPerBar) {
           this.stepIndex = 0;
           this.barIndex++;
+          if (this.track && this.isMusicalStation() && this.barIndex >= this.track.barsPerTrack) {
+            this.barIndex = 0;
+            this.generateTrack(this.station);
+          }
         }
       }
     }
 
     scheduleStep(step, bar, time) {
+      if (!this.track) return;
       if (this.station === "lofi") {
         this.playLofiStep(step, bar, time);
       } else if (this.station === "piano") {
@@ -869,97 +1102,152 @@
       }
     }
 
-    // --- Station 1: Lo-Fi Chillhop ---
+    nextStepwiseNote(baseMidi) {
+      const delta = pick([-2, -1, -1, 0, 1, 1, 2]);
+      this.track.melIdx = Math.max(
+        0,
+        Math.min(PENTATONIC_OFFSETS.length - 1, this.track.melIdx + delta)
+      );
+      return baseMidi + this.track.transpose + PENTATONIC_OFFSETS[this.track.melIdx];
+    }
+
+    // --- Station 1: Generative Lo-Fi Chillhop (Intro -> A -> B -> Breakdown -> A/B) ---
     playLofiStep(step, bar, time) {
-      const chords = [
-        { root: 53, notes: [60, 64, 67, 69] }, // Fmaj7/9 vibe
-        { root: 52, notes: [59, 62, 67, 71] }, // Em7
-        { root: 50, notes: [57, 60, 65, 69] }, // Dm7
-        { root: 48, notes: [55, 59, 64, 67] }, // Cmaj7
-      ];
-      const chord = chords[bar % chords.length];
+      const tr = this.track;
+      const isIntro = bar < 2;
+      const isSectionB = (bar >= 8 && bar < 16);
+      const isBreakdown = (bar >= 16 && bar < 20);
+      const prog = isSectionB ? tr.progB : tr.progA;
+      const chord = prog[bar % prog.length];
+      const human = (Math.random() - 0.5) * 0.012;
 
-      // Warm Rhodes chord on beat 1 (and gentle syncopated restrike on step 10)
+      // Warm Rhodes chord on beat 1 (with subtle voicing/strum variation)
       if (step === 0) {
+        const strum = isBreakdown ? 0.038 : 0.022;
+        const vel = (isBreakdown ? 0.058 : 0.066) * (0.9 + Math.random() * 0.2);
         chord.notes.forEach((m, idx) => {
-          this.playRhodesNote(midiToFreq(m), time + idx * 0.022, 1.9, 0.068);
+          this.playRhodesNote(midiToFreq(m + tr.transpose), time + idx * strum, 2.0, vel);
         });
-        this.playWarmBass(midiToFreq(chord.root), time, 1.6, 0.16);
-      } else if (step === 10 && Math.random() < 0.55) {
-        chord.notes.slice(0, 3).forEach((m, idx) => {
-          this.playRhodesNote(midiToFreq(m), time + idx * 0.018, 0.85, 0.042);
+        if (!isBreakdown || bar % 2 === 0) {
+          this.playWarmBass(midiToFreq(chord.root + tr.transpose), time, 1.7, isBreakdown ? 0.12 : 0.16);
+        }
+      } else if ((step === 10 || (isSectionB && step === 6)) && Math.random() < 0.45) {
+        // Gentle syncopated Rhodes comping
+        chord.notes.slice(1).forEach((m, idx) => {
+          this.playRhodesNote(midiToFreq(m + tr.transpose), time + idx * 0.016, 0.75, 0.036);
         });
       }
 
-      // Occasional mellow top melody note
-      if ((step === 6 || step === 14) && Math.random() < 0.45) {
-        const scale = [72, 74, 76, 79, 81];
-        const note = scale[Math.floor(Math.random() * scale.length)];
-        this.playRhodesNote(midiToFreq(note), time, 0.75, 0.036);
+      // Organic stepwise top melody with breathing room
+      const melSteps = isSectionB ? [2, 6, 10, 14] : [6, 12, 14];
+      if (!isIntro && melSteps.includes(step) && Math.random() < (isBreakdown ? 0.45 : 0.34)) {
+        const note = this.nextStepwiseNote(72);
+        const dur = Math.random() < 0.4 ? 1.15 : 0.65;
+        this.playRhodesNote(midiToFreq(note), time + Math.max(0, human), dur, 0.034 + Math.random() * 0.014);
       }
 
-      // Soft Lo-Fi drums
-      if (step === 0 || step === 10 || (step === 7 && bar % 2 === 1)) {
-        this.playSoftKick(time);
-      }
-      if (step === 4 || step === 12) {
-        this.playSoftSnare(time);
-      }
-      if (step % 2 === 0) {
-        this.playSoftHat(time, step % 4 === 0 ? 0.026 : 0.015);
+      // Living Lo-Fi drums (absent during intro & breakdown for natural breathing room)
+      if (!isIntro && !isBreakdown) {
+        const gr = tr.groove;
+        const isFillBar = bar % 4 === 3;
+        const tHit = Math.max(this.ctx.currentTime, time + human);
+
+        if (gr.kicks.includes(step) || (bar % 2 === 1 && gr.altKicks.includes(step))) {
+          this.playSoftKick(tHit);
+        }
+        if (gr.snares.includes(step)) {
+          this.playSoftSnare(tHit);
+        } else if (gr.ghosts.includes(step) && Math.random() < 0.45) {
+          this.playSoftHat(tHit, 0.014);
+        }
+        if (isFillBar && (step === 14 || step === 15) && Math.random() < 0.6) {
+          this.playSoftSnare(tHit);
+        }
+        if (step % gr.hatStep === 0 && Math.random() < 0.9) {
+          const hatVel = (step % 4 === 0 ? 0.025 : 0.013) * (0.85 + Math.random() * 0.3);
+          this.playSoftHat(tHit, hatVel);
+        }
       }
     }
 
-    // --- Station 2: Piano Noturno (Ambient, no drums) ---
+    // --- Station 2: Generative Piano Noturno (Ambient, evolving A/B/Sparse sections) ---
     playPianoStep(step, bar, time) {
-      const prog = [
-        [57, 64, 67, 71, 74], // Am9
-        [53, 60, 64, 69, 72], // Fmaj7
-        [48, 55, 60, 64, 67], // Cmaj7
-        [55, 62, 67, 71, 74], // Gmaj
-      ];
+      const tr = this.track;
+      const isSectionB = bar >= 8 && bar < 16;
+      const isSparse = bar >= 16;
+      const prog = isSectionB ? tr.progB : tr.progA;
+      const pat = isSectionB ? tr.patB : tr.patA;
       const chord = prog[bar % prog.length];
 
       if (step === 0) {
-        // Sustained soft pad
+        // Lush sustained pad on chord change
         chord.slice(0, 3).forEach((m) => {
-          this.playPadNote(midiToFreq(m), time, 3.8, 0.035);
+          this.playPadNote(midiToFreq(m + tr.transpose), time, 4.2, isSparse ? 0.042 : 0.032);
         });
+        // Deep felt bass root
+        this.playFeltPiano(midiToFreq(chord[0] + tr.transpose - 12), time, 2.8, 0.068);
       }
 
-      const pattern = [0, 2, 3, 4, 2, 3, 1, 4];
-      if (step % 2 === 0 || Math.random() < 0.45) {
-        const note = chord[pattern[step % pattern.length]];
-        this.playFeltPiano(midiToFreq(note), time, 1.8, 0.075);
+      // Evolving felt-piano arpeggio with rests & dynamic touch
+      const playChance = isSparse ? 0.38 : (step % 2 === 0 ? 0.82 : 0.36);
+      if (Math.random() < playChance) {
+        const noteIdx = pat[step % pat.length];
+        const octShift = isSectionB && Math.random() < 0.22 ? 12 : 0;
+        const note = chord[noteIdx] + tr.transpose + octShift;
+        const vel = (0.052 + Math.random() * 0.032) * (isSparse ? 0.85 : 1);
+        const dur = 1.6 + Math.random() * 0.9;
+        this.playFeltPiano(midiToFreq(note), time + Math.random() * 0.015, dur, vel);
+      }
+
+      // Occasional high contemplative melody note
+      if ((step === 3 || step === 6) && Math.random() < 0.32) {
+        const mel = this.nextStepwiseNote(72);
+        this.playFeltPiano(midiToFreq(mel), time + 0.01, 2.2, 0.046);
       }
     }
 
-    // --- Station 3: 8-bit Calmo (Cozy Chiptune Study) ---
+    // --- Station 3: Generative 8-bit Calmo (Cozy RPG Town Chiptune) ---
     playChiptuneStep(step, bar, time) {
-      const chords = [
-        { bass: 48, arp: [60, 64, 67, 72] }, // C
-        { bass: 45, arp: [57, 60, 64, 69] }, // Am
-        { bass: 41, arp: [53, 57, 60, 65] }, // F
-        { bass: 43, arp: [55, 59, 62, 67] }, // G
-      ];
-      const ch = chords[bar % chords.length];
+      const tr = this.track;
+      const isSectionB = bar >= 8 && bar < 16;
+      const isBridge = bar >= 16 && bar < 20;
+      const prog = isSectionB ? tr.progB : tr.progA;
+      const ch = prog[bar % prog.length];
 
-      // Soft triangle bass
-      if (step === 0 || step === 8) {
-        this.playChipNote(midiToFreq(ch.bass), time, 0.52, "triangle", 0.14);
+      // Refresh motif softly when entering Section B so melody evolves
+      if (bar === 8 && step === 0) {
+        tr.motif = this.createChipMotif();
       }
 
-      // Gentle 8-bit arpeggio
-      if (step % 2 === 0) {
-        const note = ch.arp[(step / 2) % ch.arp.length];
-        this.playChipNote(midiToFreq(note), time, 0.22, "square", 0.024);
+      // Cozy triangle bass
+      if (step === 0 || (step === 8 && !isBridge) || (isSectionB && step === 12 && Math.random() < 0.5)) {
+        const bassMidi = ch.bass + tr.transpose + (step === 12 ? 7 : 0);
+        this.playChipNote(midiToFreq(bassMidi), time, 0.48, "triangle", 0.13);
       }
 
-      // Cozy melody motif on even bars
-      const melody = [76, null, 74, null, 72, null, 74, 76, 79, null, 76, null, 74, null, 72, null];
-      const melNote = melody[step];
-      if (melNote && (bar % 2 === 0 || step < 8)) {
-        this.playChipNote(midiToFreq(melNote), time, 0.28, "triangle", 0.055);
+      // Gentle 8-bit arpeggio (direction varies per track: up, down, bounce)
+      if (step % 2 === 0 && (!isBridge || step % 4 === 0)) {
+        const idxRaw = (step / 2) % 4;
+        const bounceMap = [0, 1, 2, 3, 2, 1, 0, 1];
+        const arpIdx =
+          tr.arpDir === "down"
+            ? 3 - idxRaw
+            : tr.arpDir === "bounce"
+              ? bounceMap[(step / 2) % bounceMap.length]
+              : idxRaw;
+        const note = ch.arp[arpIdx] + tr.transpose;
+        this.playChipNote(midiToFreq(note), time, 0.21, "square", isBridge ? 0.018 : 0.022);
+      }
+
+      // Evolving cozy melody (uses generated motif + subtle variations)
+      if (!isBridge) {
+        const motifIdx = tr.motif[step];
+        if (motifIdx !== null && (bar % 2 === 0 || Math.random() < 0.55)) {
+          const varShift = bar % 4 === 3 && Math.random() < 0.4 ? pick([-1, 1]) : 0;
+          const safeIdx = Math.max(0, Math.min(PENTATONIC_OFFSETS.length - 1, motifIdx + varShift));
+          const melMidi = 72 + tr.transpose + PENTATONIC_OFFSETS[safeIdx];
+          this.playChipNote(midiToFreq(melMidi), time, 0.26, "triangle", 0.052);
+        }
       }
     }
 

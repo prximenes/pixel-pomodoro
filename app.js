@@ -52,6 +52,9 @@
       radioIdleSub: "Clique em TOCAR para sintonizar",
       btnRadioPlay: "▶ TOCAR RÁDIO",
       btnRadioStop: "■ PARAR RÁDIO",
+      btnRadioNextTitle: "Próxima faixa generativa",
+      trackWord: "Faixa",
+      keyWord: "Tom",
       chLofi: "LO-FI CHUVA",
       chPiano: "PIANO NOITE",
       chChip: "8-BIT CALMO",
@@ -129,6 +132,9 @@
       radioIdleSub: "Click PLAY RADIO to tune in",
       btnRadioPlay: "▶ PLAY RADIO",
       btnRadioStop: "■ STOP RADIO",
+      btnRadioNextTitle: "Next generative track",
+      trackWord: "Track",
+      keyWord: "Key",
       chLofi: "LO-FI RAIN",
       chPiano: "NIGHT PIANO",
       chChip: "CHILL 8-BIT",
@@ -247,6 +253,7 @@
     const radioStationSub = document.getElementById("radioStationSub");
     const stationBtns = Array.from(document.querySelectorAll(".station-btn"));
     const btnRadioToggle = document.getElementById("btnRadioToggle");
+    const btnRadioNext = document.getElementById("btnRadioNext");
     const masterVolumeInput = document.getElementById("masterVolume");
     const volValueEl = document.getElementById("volValue");
     const ambRainInput = document.getElementById("ambRain");
@@ -572,12 +579,24 @@
     function updateRadioUI() {
       const dict = t();
       const st = dict.stations[radio.station] || window.PIXEL_STATIONS[radio.station];
+      const trackInfo = radio.getTrackInfo();
+      const isMusical = radio.isMusicalStation();
+
       radioStationName.textContent = st.title;
-      radioStationSub.textContent = radio.isPlaying
-        ? st.subtitle
-        : dict.radioIdleSub;
+      if (!radio.isPlaying) {
+        radioStationSub.textContent = dict.radioIdleSub;
+      } else if (isMusical && trackInfo) {
+        radioStationSub.textContent = `${dict.trackWord} #${trackInfo.number} • ${dict.keyWord} ${trackInfo.keyName} • ${trackInfo.bpm} BPM`;
+      } else {
+        radioStationSub.textContent = st.subtitle;
+      }
+
       radioLed.classList.toggle("is-on", radio.isPlaying);
       btnRadioToggle.textContent = radio.isPlaying ? dict.btnRadioStop : dict.btnRadioPlay;
+      if (btnRadioNext) {
+        btnRadioNext.disabled = !isMusical;
+        btnRadioNext.title = dict.btnRadioNextTitle;
+      }
 
       stationBtns.forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.station === radio.station);
@@ -589,10 +608,26 @@
       });
     }
 
+    radio.onTrackChange = () => {
+      if (radio.isPlaying) updateRadioUI();
+    };
+
     btnRadioToggle.addEventListener("click", () => {
       radio.toggle();
       updateRadioUI();
     });
+
+    if (btnRadioNext) {
+      btnRadioNext.addEventListener("click", () => {
+        if (!radio.isMusicalStation()) return;
+        if (!radio.isPlaying) {
+          radio.start();
+        } else {
+          radio.nextTrack();
+        }
+        updateRadioUI();
+      });
+    }
 
     stationBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
