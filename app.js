@@ -240,6 +240,7 @@
     const btnStartPause = document.getElementById("btnStartPause");
     const btnReset = document.getElementById("btnReset");
     const btnSkip = document.getElementById("btnSkip");
+    const nudgeBtns = Array.from(document.querySelectorAll("[data-nudge]"));
     const modeTabs = Array.from(document.querySelectorAll(".mode-tab"));
     const sceneStatusBadge = document.getElementById("sceneStatusBadge");
     const cycleCounterText = document.getElementById("cycleCounterText");
@@ -625,6 +626,32 @@
 
     btnSkip.addEventListener("click", () => {
       completePhase(true);
+    });
+
+    function adjustCurrentSession(deltaMinutes) {
+      const deltaSec = deltaMinutes * 60;
+      const currentRem =
+        isRunning && endTimestamp
+          ? Math.max(0, (endTimestamp - Date.now()) / 1000)
+          : remainingSec;
+      const nextRem = Math.max(60, Math.min(180 * 60, currentRem + deltaSec));
+      remainingSec = nextRem;
+      if (nextRem > totalDurationSec) {
+        totalDurationSec = nextRem;
+      } else if (!isRunning && Math.abs(currentRem - totalDurationSec) < 1) {
+        totalDurationSec = nextRem;
+      }
+      if (isRunning) {
+        endTimestamp = Date.now() + remainingSec * 1000;
+      }
+      saveSession();
+      updateTimerUI();
+    }
+
+    nudgeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        adjustCurrentSession(Number(btn.dataset.nudge) || 0);
+      });
     });
 
     modeTabs.forEach((tab) => {

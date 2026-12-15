@@ -433,6 +433,44 @@ html[data-theme="gameboy"] .timer-display {
   text-shadow: 3px 3px 0 #306230;
 }
 
+.session-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -6px;
+}
+
+.nudge-btn {
+  appearance: none;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  line-height: 1;
+  padding: 4px 6px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 2px solid var(--border-light);
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+
+.nudge-btn:hover {
+  opacity: 1;
+  background: var(--panel-alt);
+  color: var(--accent);
+}
+
+html[data-theme="gameboy"] .nudge-btn {
+  color: #8bac0f;
+  border-color: #306230;
+}
+
+html[data-theme="gameboy"] .nudge-btn:hover {
+  background: #306230;
+  color: #9bbc0f;
+}
+
 .pixel-progress {
   width: 100%;
   height: 16px;

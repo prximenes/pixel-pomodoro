@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261215d">
+  <link rel="stylesheet" href="styles.css?v=20261215e">
 </head>
 <body>
   <div class="pixel-bg-grid" aria-hidden="true"></div>
@@ -111,6 +111,12 @@
 
           <div class="timer-display-wrap">
             <div class="timer-display" id="timerDisplay" aria-live="off">25:00</div>
+            <div class="session-nudge" role="group" aria-label="Ajustar tempo só desta sessão">
+              <button type="button" class="nudge-btn" data-nudge="-5" title="-5 min nesta sessão">-5m</button>
+              <button type="button" class="nudge-btn" data-nudge="-1" title="-1 min nesta sessão">-1m</button>
+              <button type="button" class="nudge-btn" data-nudge="1" title="+1 min nesta sessão">+1m</button>
+              <button type="button" class="nudge-btn" data-nudge="5" title="+5 min nesta sessão">+5m</button>
+            </div>
             <div class="pixel-progress" aria-hidden="true">
               <div class="pixel-progress-fill" id="progressFill"></div>
             </div>
@@ -437,6 +443,6 @@
   <script src="audio.js?v=20261215d" defer></script>
   <script src="scene.js?v=20261213o" defer></script>
   <script src="ranking.js?v=20261213f" defer></script>
-  <script src="app.js?v=20261215d" defer></script>
+  <script src="app.js?v=20261215e" defer></script>
 </body>
 </html>
