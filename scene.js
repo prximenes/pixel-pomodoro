@@ -787,16 +787,16 @@
               { kind: "plant", w: 7, h: 10, yOff: 0 },
             ];
 
-        // 0:45+ -> unlock taller 3-book stack
-        if (g.elapsed >= 45) {
+        // 0:25+ -> unlock taller 3-book stack
+        if (g.elapsed >= 25) {
           types.push({ kind: "tall_books", w: 10, h: 13, yOff: 0 });
         }
-        // 1:45+ -> unlock double desk obstacle cluster
-        if (g.elapsed >= 105) {
+        // 0:50+ -> unlock double desk obstacle cluster
+        if (g.elapsed >= 50) {
           types.push({ kind: "double", w: 16, h: 9, yOff: 0 });
         }
-        // 2:45+ -> unlock flying paper airplane (high = run under, low = jump)
-        if (g.elapsed >= 165) {
+        // 1:30+ -> unlock flying paper airplane (high = run under, low = jump)
+        if (g.elapsed >= 90) {
           const highFly = Math.random() < 0.55;
           types.push({
             kind: "plane",
@@ -804,6 +804,18 @@
             h: 5,
             yOff: highFly ? 15 : 6,
             extraSpeed: 12,
+          });
+        }
+        // 2:00+ -> higher variety/intensity (more doubles & faster planes)
+        if (g.elapsed >= 120) {
+          types.push({ kind: "double", w: 16, h: 9, yOff: 0 });
+          const highFly = Math.random() < 0.5;
+          types.push({
+            kind: "plane",
+            w: 11,
+            h: 5,
+            yOff: highFly ? 15 : 6,
+            extraSpeed: 18,
           });
         }
 
