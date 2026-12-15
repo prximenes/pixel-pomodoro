@@ -199,6 +199,7 @@
         theme: "christmas",
         mode: "focus",
         lang: "pt",
+        station: "lofi",
         isRunning: false,
         radioPlaying: false,
         rainLevel: 0,
@@ -388,18 +389,20 @@
       this.px(0, 0, 160, 90, p.wall);
       this.px(0, 56, 160, 10, p.wallShade);
 
-      // Bookshelf on right wall
-      this.px(100, 10, 48, 22, p.windowFrame);
-      this.px(102, 12, 44, 18, p.wallShade);
-      this.px(104, 18, 4, 12, p.mug);
-      this.px(109, 20, 4, 10, p.lamp);
-      this.px(114, 17, 5, 13, p.radio);
-      this.px(120, 21, 4, 9, p.cat);
-      this.px(126, 19, 4, 11, p.screenText);
-      this.px(136, 24, 6, 6, p.mug);
-      this.px(137, 20, 4, 4, p.screenText);
-      this.px(135, 22, 2, 2, p.screenText);
-      this.px(142, 21, 2, 3, p.screenText);
+      // Bookshelf on right wall (compact to leave clean space for mini AC)
+      this.px(94, 10, 38, 22, p.windowFrame);
+      this.px(96, 12, 34, 18, p.wallShade);
+      this.px(98, 18, 4, 12, p.mug);
+      this.px(103, 20, 4, 10, p.lamp);
+      this.px(108, 17, 4, 13, p.radio);
+      this.px(113, 21, 4, 9, p.cat);
+      this.px(120, 24, 6, 6, p.mug);
+      this.px(121, 20, 4, 4, p.screenText);
+      this.px(119, 22, 2, 2, p.screenText);
+      this.px(126, 21, 2, 3, p.screenText);
+
+      // Mini Pixel Air Conditioner on upper right wall
+      this.drawWallAc(p);
 
       // Window frame
       this.px(10, 6, 78, 50, p.windowFrame);
@@ -440,8 +443,23 @@
         }
       });
 
-      // Rain or Christmas Snow inside window
-      if (this.state.theme === "christmas") {
+      // Rain (when Lo-Fi Chuva is playing OR Rain slider > 0) or Christmas Snow inside window
+      const isLofiRain = this.state.radioPlaying && this.state.station === "lofi";
+      const effectiveRain = isLofiRain ? Math.max(0.65, this.state.rainLevel) : this.state.rainLevel;
+
+      if (effectiveRain > 0.04) {
+        const count = Math.max(5, Math.floor(this.rainDrops.length * effectiveRain));
+        for (let i = 0; i < count; i++) {
+          const d = this.rainDrops[i];
+          d.y += d.speed * 0.55;
+          d.x -= 0.28;
+          if (d.y > 51 || d.x < 13) {
+            d.y = 9 + Math.floor(Math.random() * 8);
+            d.x = 16 + Math.floor(Math.random() * 68);
+          }
+          this.px(d.x, d.y, 1, 3, this.state.theme === "gameboy" ? p.rain : "#7dd3fc");
+        }
+      } else if (this.state.theme === "christmas") {
         this.snowFlakes.forEach((s) => {
           s.y += s.speed;
           s.x += Math.sin(f * 0.25 + s.drift) * 0.12;
@@ -453,18 +471,6 @@
           if (s.x > 83) s.x = 14;
           this.px(s.x, s.y, 1, 1, "#ffffff");
         });
-      } else if (this.state.rainLevel > 0.04) {
-        const count = Math.max(4, Math.floor(this.rainDrops.length * this.state.rainLevel));
-        for (let i = 0; i < count; i++) {
-          const d = this.rainDrops[i];
-          d.y += d.speed * 0.5;
-          d.x -= 0.25;
-          if (d.y > 51 || d.x < 13) {
-            d.y = 9 + Math.floor(Math.random() * 8);
-            d.x = 16 + Math.floor(Math.random() * 68);
-          }
-          this.px(d.x, d.y, 1, 3, p.rain);
-        }
       }
 
       // Window crossbars
@@ -501,6 +507,43 @@
         this.px(tx + 7, ty + 9, 1, 1, f % 6 < 3 ? "#fbbf24" : "#38bdf8");
         this.px(tx + 2, ty + 13, 1, 1, f % 6 < 3 ? "#38bdf8" : "#ef4444");
         this.px(tx + 8, ty + 13, 1, 1, f % 6 < 3 ? "#ef4444" : "#fbbf24");
+      }
+    }
+
+    drawWallAc(p) {
+      const f = this.frame;
+      const isAcOn = this.state.radioPlaying && this.state.station === "ac";
+      const isGb = this.state.theme === "gameboy";
+      const x = 136;
+      const y = 13;
+
+      // Shadow + window-AC body
+      this.px(x + 1, y + 1, 20, 11, p.wallShade);
+      this.px(x, y, 20, 11, isGb ? "#9bbc0f" : "#cbd5e1");
+      this.px(x, y + 10, 20, 1, isGb ? "#306230" : "#94a3b8");
+
+      // Vent slats (left)
+      const slatCol = isGb ? "#0f380f" : "#334155";
+      this.px(x + 2, y + 2, 11, 1, slatCol);
+      this.px(x + 2, y + 4, 11, 1, slatCol);
+      this.px(x + 2, y + 6, 11, 1, slatCol);
+      this.px(x + 2, y + 8, 11, 1, slatCol);
+
+      // Control panel & power LED (right)
+      this.px(x + 14, y + 2, 4, 7, isGb ? "#8bac0f" : "#94a3b8");
+      const ledCol = isAcOn
+        ? (isGb ? "#0f380f" : "#22c55e")
+        : (isGb ? "#306230" : "#475569");
+      this.px(x + 15, y + 3, 2, 1, ledCol);
+      this.px(x + 15, y + 6, 2, 2, slatCol);
+
+      // Animated cool breeze puffs when AC channel is playing
+      if (isAcOn) {
+        const breezeCol = isGb ? "#9bbc0f" : "#7dd3fc";
+        const shift = f % 6;
+        this.px(x + 3, y + 12 + (shift % 3), 3, 1, breezeCol);
+        this.px(x + 7, y + 14 + ((shift + 2) % 3), 3, 1, breezeCol);
+        this.px(x + 11, y + 12 + ((shift + 4) % 3), 3, 1, breezeCol);
       }
     }
 
@@ -591,12 +634,53 @@
       this.px(78, 61, 8, 3, p.monitor);
       this.px(73, 63, 18, 2, p.windowFrame);
 
-      // Code lines + blinking cursor
-      this.px(70, 44, 12, 2, p.screenText);
-      this.px(70, 48, 18, 2, p.screenText);
-      this.px(70, 52, 9, 2, p.screenText);
-      if (this.state.isRunning && f % 4 < 2) {
-        this.px(81, 52, 3, 2, p.lamp);
+      // Monitor Screen Content: reacts to active radio station!
+      if (this.state.radioPlaying && this.state.station === "nature") {
+        // Animated cozy pixel campfire inside the PC monitor!
+        const isGb = this.state.theme === "gameboy";
+        const logCol = isGb ? "#0f380f" : "#78350f";
+        const redCol = isGb ? "#8bac0f" : "#ef4444";
+        const orgCol = isGb ? "#9bbc0f" : "#f97316";
+        const yelCol = isGb ? "#9bbc0f" : "#facc15";
+        const flick = f % 4;
+        // Logs
+        this.px(75, 54, 14, 2, logCol);
+        this.px(77, 53, 10, 2, logCol);
+        // Animated flames
+        this.px(78, 49, 8, 4, redCol);
+        this.px(79 + (flick % 2), 46, 5, 4, orgCol);
+        this.px(80, 49, 4, 4, yelCol);
+        this.px(81 + (flick === 1 ? 1 : 0), 44 - (flick % 2), 2, 3, orgCol);
+        // Rising tiny sparks
+        this.px(79 + (f % 5), 43 - (f % 3), 1, 1, yelCol);
+        this.px(84 - (f % 4), 45 - ((f + 2) % 4), 1, 1, orgCol);
+      } else if (this.state.radioPlaying && this.state.station === "chiptune") {
+        // Simple animated retro Pong game on the PC monitor!
+        const col = p.screenText;
+        const accent = p.lamp;
+        // Center dashed net
+        for (let ny = 42; ny < 57; ny += 3) {
+          this.px(81, ny, 1, 2, p.windowFrame);
+        }
+        // Ball bouncing cleanly inside x: 70..93, y: 42..55
+        const cycleX = f % 24;
+        const bx = 71 + (cycleX < 12 ? cycleX * 1.8 : (24 - cycleX) * 1.8);
+        const cycleY = (f * 2) % 20;
+        const by = 43 + (cycleY < 10 ? cycleY * 1.1 : (20 - cycleY) * 1.1);
+        // Left & right paddles tracking the ball smoothly
+        const leftPy = Math.max(42, Math.min(52, Math.floor(by) - 1));
+        const rightPy = Math.max(42, Math.min(52, Math.floor(by) - 2));
+        this.px(69, leftPy, 1, 5, col);
+        this.px(94, rightPy, 1, 5, col);
+        this.px(bx, by, 2, 2, accent);
+      } else {
+        // Default: Code lines + blinking cursor
+        this.px(70, 44, 12, 2, p.screenText);
+        this.px(70, 48, 18, 2, p.screenText);
+        this.px(70, 52, 9, 2, p.screenText);
+        if (this.state.isRunning && f % 4 < 2) {
+          this.px(81, 52, 3, 2, p.lamp);
+        }
       }
 
       // Keyboard

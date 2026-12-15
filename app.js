@@ -692,6 +692,7 @@
       });
 
       scene.setState({
+        station: radio.station,
         radioPlaying: radio.isPlaying,
         rainLevel: radio.isPlaying ? radio.ambientLevels.rain : 0,
       });
