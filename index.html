@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261215h">
+  <link rel="stylesheet" href="styles.css?v=20261215l">
 </head>
 <body>
   <div class="pixel-bg-grid" aria-hidden="true"></div>
@@ -82,6 +82,7 @@
           <button type="button" class="pixel-btn pixel-btn-sm is-active" data-theme-btn="christmas" data-i18n="themeXmas" title="Clima Natalino">NATAL</button>
         </div>
         <button type="button" id="btnSettings" class="pixel-btn pixel-btn-sm" data-i18n="btnConfig" title="Configurações do timer">CONFIG</button>
+        <button type="button" id="btnUpdates" class="pixel-btn pixel-btn-sm updates-btn" data-i18n="btnUpdates" title="Ver novidades por dia">NOVIDADES</button>
       </div>
     </header>
 
@@ -438,9 +439,20 @@
     </div>
   </div>
 
+  <!-- Updates / Changelog Modal -->
+  <div id="updatesModal" class="modal-backdrop" hidden>
+    <div class="pixel-panel modal-box modal-box-wide" role="dialog" aria-modal="true" aria-labelledby="updatesTitle">
+      <div class="panel-title-row">
+        <h2 id="updatesTitle" class="panel-title" data-i18n="updatesTitle">📜 NOVIDADES</h2>
+        <button type="button" id="btnCloseUpdates" class="pixel-btn pixel-btn-xs">X</button>
+      </div>
+      <div id="updatesList" class="updates-list"></div>
+    </div>
+  </div>
+
   <script src="audio.js?v=20261215d" defer></script>
   <script src="scene.js?v=20261215k" defer></script>
   <script src="ranking.js?v=20261213f" defer></script>
-  <script src="app.js?v=20261215j" defer></script>
+  <script src="app.js?v=20261215l" defer></script>
 </body>
 </html>

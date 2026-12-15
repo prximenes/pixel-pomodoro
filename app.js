@@ -8,7 +8,47 @@
     theme: "pixel_pomodoro_theme_v2",
     lang: "pixel_pomodoro_lang_v1",
     session: "pixel_pomodoro_session_v1",
+    seenUpdate: "pixel_pomodoro_seen_update_v1",
   };
+
+  const CHANGELOG = [
+    {
+      id: "2026-12-15",
+      datePt: "15/12/2026",
+      dateEn: "Dec 15, 2026",
+      pt: [
+        "Rádio generativa evolutiva (seções A/B/breakdown, troca automática de faixas e botões ⏮ / ⏭ com histórico).",
+        "Cena pixel art reativa aos canais: chuva na janela no Lo-Fi, fogueira e Pong no monitor e mini ar-condicionado na parede.",
+        "Calendário com a data atual na parede e relógio digital ao vivo (HH:MM) na mesa.",
+        "Cronômetro ampliado com ajuste rápido só da sessão (-1m / +1m) e persistência do ciclo ao dar F5.",
+        "Intervalos orgânicos e aleatórios na Fogueira, Biblioteca e Ar Condicionado.",
+      ],
+      en: [
+        "Evolving generative radio (A/B/breakdown sections, auto track switching, and ⏮ / ⏭ buttons with history).",
+        "Reactive pixel scene: window rain on Lo-Fi, campfire & retro Pong on the monitor, and mini wall AC.",
+        "Live wall calendar (month/day) and real-time digital desk clock (HH:MM).",
+        "Larger timer display with quick per-session controls (-1m / +1m) and F5 reload persistence.",
+        "Organic randomized timing for Campfire, Library, and Air Conditioner channels.",
+      ],
+    },
+    {
+      id: "2026-12-13",
+      datePt: "13/12/2026",
+      dateEn: "Dec 13, 2026",
+      pt: [
+        "Lançamento do Pixel Pomodoro em study.pedrorafael.dev (open-source sob licença MIT).",
+        "6 canais de rádio 100% sem direitos autorais via Web Audio API com ícones pixel art e mixer ambiente.",
+        "Mini-game Cat Runner nas pausas com obstáculos progressivos e Ranking Global Top 10.",
+        "4 temas visuais (incluindo Natal), seletor PT/EN com bandeirinhas pixel art e comemoração ao fechar o ciclo.",
+      ],
+      en: [
+        "Launch of Pixel Pomodoro at study.pedrorafael.dev (open-source under MIT license).",
+        "6 copyright-free Web Audio radio channels with pixel-art icons and ambient mixer.",
+        "Cat Runner break mini-game with progressive obstacles and Global Top 10 leaderboard.",
+        "4 visual themes (including Christmas), PT/EN switcher with pixel-art flags, and full-cycle celebration.",
+      ],
+    },
+  ];
 
   const DEFAULT_CONFIG = {
     focusMin: 25,
@@ -27,6 +67,8 @@
       themeCafe: "CAFÉ",
       themeXmas: "NATAL",
       btnConfig: "CONFIG",
+      btnUpdates: "NOVIDADES",
+      updatesTitle: "📜 NOVIDADES",
       modeFocus: "FOCO",
       modeShort: "PAUSA CURTA",
       modeLong: "PAUSA LONGA",
@@ -108,6 +150,8 @@
       themeCafe: "CAFE",
       themeXmas: "XMAS",
       btnConfig: "SETTINGS",
+      btnUpdates: "UPDATES",
+      updatesTitle: "📜 UPDATES",
       modeFocus: "FOCUS",
       modeShort: "SHORT BREAK",
       modeLong: "LONG BREAK",
@@ -277,6 +321,10 @@
     // Settings modal elements
     const settingsModal = document.getElementById("settingsModal");
     const btnSettings = document.getElementById("btnSettings");
+    const btnUpdates = document.getElementById("btnUpdates");
+    const updatesModal = document.getElementById("updatesModal");
+    const btnCloseUpdates = document.getElementById("btnCloseUpdates");
+    const updatesList = document.getElementById("updatesList");
     const btnCloseSettings = document.getElementById("btnCloseSettings");
     const settingsForm = document.getElementById("settingsForm");
     const cfgFocus = document.getElementById("cfgFocus");
@@ -372,6 +420,7 @@
       updateRadioUI();
       renderTasks();
       renderRanking(ranking.entries, ranking.mode);
+      renderUpdates();
     }
 
     langBtns.forEach((btn) => {
@@ -986,6 +1035,61 @@
       }
     });
 
+    // --- Updates / Changelog Modal ---
+    function renderUpdates() {
+      if (!updatesList) return;
+      updatesList.innerHTML = "";
+      CHANGELOG.forEach((day) => {
+        const card = document.createElement("article");
+        card.className = "update-day";
+
+        const h3 = document.createElement("h3");
+        h3.className = "update-date";
+        h3.textContent = lang === "en" ? day.dateEn : day.datePt;
+
+        const ul = document.createElement("ul");
+        ul.className = "update-items";
+        const items = lang === "en" ? day.en : day.pt;
+        items.forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          ul.appendChild(li);
+        });
+
+        card.appendChild(h3);
+        card.appendChild(ul);
+        updatesList.appendChild(card);
+      });
+    }
+
+    function openUpdates() {
+      if (!updatesModal) return;
+      renderUpdates();
+      updatesModal.hidden = false;
+      if (btnUpdates) btnUpdates.classList.remove("has-new");
+      try {
+        localStorage.setItem(STORAGE_KEYS.seenUpdate, CHANGELOG[0].id);
+      } catch (_) {}
+    }
+
+    function closeUpdates() {
+      if (updatesModal) updatesModal.hidden = true;
+    }
+
+    if (btnUpdates) {
+      const seen = localStorage.getItem(STORAGE_KEYS.seenUpdate);
+      if (seen !== CHANGELOG[0].id) {
+        btnUpdates.classList.add("has-new");
+      }
+      btnUpdates.addEventListener("click", openUpdates);
+    }
+    if (btnCloseUpdates) btnCloseUpdates.addEventListener("click", closeUpdates);
+    if (updatesModal) {
+      updatesModal.addEventListener("click", (e) => {
+        if (e.target === updatesModal) closeUpdates();
+      });
+    }
+
     // --- Settings Modal ---
     function openSettings() {
       cfgFocus.value = config.focusMin;
@@ -1031,6 +1135,10 @@
     document.addEventListener("keydown", (e) => {
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (updatesModal && !updatesModal.hidden) {
+        if (e.key === "Escape") closeUpdates();
+        return;
+      }
       if (rankingModal && !rankingModal.hidden) {
         if (e.key === "Escape") closeRankingModal();
         return;

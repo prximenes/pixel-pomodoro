@@ -1084,6 +1084,61 @@ html[data-theme="gameboy"] .footer-link {
   max-width: 420px;
 }
 
+.modal-box-wide {
+  max-width: 520px;
+}
+
+.updates-btn {
+  position: relative;
+}
+
+.updates-btn.has-new::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  border: 2px solid var(--border);
+}
+
+.updates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 62vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.update-day {
+  background: var(--panel-alt);
+  border: 3px solid var(--border);
+  padding: 10px 12px;
+}
+
+.update-date {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--accent);
+  margin: 0 0 8px;
+}
+
+html[data-theme="gameboy"] .update-date {
+  color: var(--text);
+}
+
+.update-items {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
 .settings-form {
   display: flex;
   flex-direction: column;
