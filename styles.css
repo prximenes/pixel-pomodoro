@@ -649,12 +649,12 @@ html[data-theme="gameboy"] .radio-station-sub {
   flex: 1;
 }
 
-.radio-btn-row #btnRadioNext {
+.radio-btn-row .radio-nav-btn {
   flex: 0 0 auto;
-  padding: 10px 12px;
+  padding: 10px 11px;
 }
 
-.radio-btn-row #btnRadioNext:disabled {
+.radio-btn-row .radio-nav-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }

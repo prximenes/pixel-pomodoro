@@ -181,6 +181,7 @@
       // Generative track state (evolves across sections & switches tracks automatically)
       this.trackCount = 0;
       this.track = null;
+      this.trackHistory = [];
       this.onTrackChange = null;
 
       // Persistent ambient nodes
@@ -880,7 +881,11 @@
       return id === "lofi" || id === "piano" || id === "chiptune";
     }
 
-    generateTrack(stationId = this.station) {
+    generateTrack(stationId = this.station, pushHistory = false) {
+      if (pushHistory && this.track && this.track.station === stationId) {
+        this.trackHistory.push(this.track);
+        if (this.trackHistory.length > 20) this.trackHistory.shift();
+      }
       this.trackCount++;
       const transpose = pick([-4, -2, 0, 2, 3, 5]);
       const keyIdx = ((transpose % 12) + 12) % 12;
@@ -968,11 +973,28 @@
       };
     }
 
+    canPrevTrack() {
+      return this.isMusicalStation() && this.trackHistory.length > 0;
+    }
+
+    prevTrack() {
+      if (!this.canPrevTrack()) return;
+      this.track = this.trackHistory.pop();
+      this.stepIndex = 0;
+      this.barIndex = 0;
+      if (this.isPlaying && this.ctx) {
+        this.nextStepTime = this.ctx.currentTime + 0.08;
+      }
+      if (this.onTrackChange) {
+        this.onTrackChange(this.getTrackInfo());
+      }
+    }
+
     nextTrack() {
       if (!this.isMusicalStation()) return;
       this.stepIndex = 0;
       this.barIndex = 0;
-      this.generateTrack(this.station);
+      this.generateTrack(this.station, true);
       if (this.isPlaying && this.ctx) {
         this.nextStepTime = this.ctx.currentTime + 0.08;
       }
@@ -983,7 +1005,8 @@
       this.station = stationId;
       this.stepIndex = 0;
       this.barIndex = 0;
-      this.generateTrack(stationId);
+      this.trackHistory = [];
+      this.generateTrack(stationId, false);
 
       if (this.isPlaying) {
         this.applyStationProfile();
@@ -1096,7 +1119,7 @@
           this.barIndex++;
           if (this.track && this.isMusicalStation() && this.barIndex >= this.track.barsPerTrack) {
             this.barIndex = 0;
-            this.generateTrack(this.station);
+            this.generateTrack(this.station, true);
           }
         }
       }

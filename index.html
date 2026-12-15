@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261215a">
+  <link rel="stylesheet" href="styles.css?v=20261215d">
 </head>
 <body>
   <div class="pixel-bg-grid" aria-hidden="true"></div>
@@ -289,8 +289,9 @@
 
           <div class="radio-transport">
             <div class="radio-btn-row">
+              <button type="button" id="btnRadioPrev" class="pixel-btn radio-nav-btn" title="Faixa anterior" disabled>⏮</button>
               <button type="button" id="btnRadioToggle" class="pixel-btn pixel-btn-accent">▶ TOCAR RÁDIO</button>
-              <button type="button" id="btnRadioNext" class="pixel-btn" title="Próxima faixa generativa">⏭</button>
+              <button type="button" id="btnRadioNext" class="pixel-btn radio-nav-btn" title="Próxima faixa generativa">⏭</button>
             </div>
             <label class="volume-control" for="masterVolume">
               <span class="vol-label">VOL</span>
@@ -433,9 +434,9 @@
     </div>
   </div>
 
-  <script src="audio.js?v=20261215b" defer></script>
+  <script src="audio.js?v=20261215d" defer></script>
   <script src="scene.js?v=20261213o" defer></script>
   <script src="ranking.js?v=20261213f" defer></script>
-  <script src="app.js?v=20261215c" defer></script>
+  <script src="app.js?v=20261215d" defer></script>
 </body>
 </html>

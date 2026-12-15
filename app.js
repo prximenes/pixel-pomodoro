@@ -53,6 +53,7 @@
       radioIdleSub: "Clique em TOCAR para sintonizar",
       btnRadioPlay: "▶ TOCAR RÁDIO",
       btnRadioStop: "■ PARAR RÁDIO",
+      btnRadioPrevTitle: "Faixa anterior",
       btnRadioNextTitle: "Próxima faixa generativa",
       trackWord: "Faixa",
       keyWord: "Tom",
@@ -133,6 +134,7 @@
       radioIdleSub: "Click PLAY RADIO to tune in",
       btnRadioPlay: "▶ PLAY RADIO",
       btnRadioStop: "■ STOP RADIO",
+      btnRadioPrevTitle: "Previous track",
       btnRadioNextTitle: "Next generative track",
       trackWord: "Track",
       keyWord: "Key",
@@ -253,6 +255,7 @@
     const radioStationName = document.getElementById("radioStationName");
     const radioStationSub = document.getElementById("radioStationSub");
     const stationBtns = Array.from(document.querySelectorAll(".station-btn"));
+    const btnRadioPrev = document.getElementById("btnRadioPrev");
     const btnRadioToggle = document.getElementById("btnRadioToggle");
     const btnRadioNext = document.getElementById("btnRadioNext");
     const masterVolumeInput = document.getElementById("masterVolume");
@@ -648,6 +651,10 @@
 
       radioLed.classList.toggle("is-on", radio.isPlaying);
       btnRadioToggle.textContent = radio.isPlaying ? dict.btnRadioStop : dict.btnRadioPlay;
+      if (btnRadioPrev) {
+        btnRadioPrev.disabled = !radio.canPrevTrack();
+        btnRadioPrev.title = dict.btnRadioPrevTitle;
+      }
       if (btnRadioNext) {
         btnRadioNext.disabled = !isMusical;
         btnRadioNext.title = dict.btnRadioNextTitle;
@@ -671,6 +678,17 @@
       radio.toggle();
       updateRadioUI();
     });
+
+    if (btnRadioPrev) {
+      btnRadioPrev.addEventListener("click", () => {
+        if (!radio.canPrevTrack()) return;
+        radio.prevTrack();
+        if (!radio.isPlaying) {
+          radio.start();
+        }
+        updateRadioUI();
+      });
+    }
 
     if (btnRadioNext) {
       btnRadioNext.addEventListener("click", () => {
