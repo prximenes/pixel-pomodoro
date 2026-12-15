@@ -421,11 +421,13 @@ html[data-theme="gameboy"] .scene-badge {
 
 .timer-display {
   font-family: var(--font-pixel);
-  font-size: clamp(42px, 7.5vw, 68px);
-  letter-spacing: 3px;
+  font-size: clamp(50px, 8.2vw, 86px);
+  letter-spacing: 2px;
   color: var(--text);
   text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
   line-height: 1;
+  flex: 1;
+  text-align: center;
 }
 
 html[data-theme="gameboy"] .timer-display {
@@ -436,9 +438,9 @@ html[data-theme="gameboy"] .timer-display {
 .timer-display-row {
   width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .nudge-btn {
@@ -447,6 +449,7 @@ html[data-theme="gameboy"] .timer-display {
   font-size: 8px;
   line-height: 1;
   padding: 5px 6px;
+  margin-bottom: -4px;
   background: transparent;
   color: var(--text-muted);
   border: 2px solid var(--border-light);
