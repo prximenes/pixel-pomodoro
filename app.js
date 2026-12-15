@@ -7,6 +7,7 @@
     tasks: "pixel_pomodoro_tasks_v1",
     theme: "pixel_pomodoro_theme_v2",
     lang: "pixel_pomodoro_lang_v1",
+    session: "pixel_pomodoro_session_v1",
   };
 
   const DEFAULT_CONFIG = {
@@ -474,6 +475,57 @@
       }
     }
 
+    function saveSession() {
+      try {
+        const liveRemaining =
+          isRunning && endTimestamp
+            ? Math.max(0, (endTimestamp - Date.now()) / 1000)
+            : remainingSec;
+        localStorage.setItem(
+          STORAGE_KEYS.session,
+          JSON.stringify({
+            date: getTodayKey(),
+            mode,
+            completedInCycle,
+            remainingSec: liveRemaining,
+            isRunning,
+            endTimestamp,
+          })
+        );
+      } catch (_) {}
+    }
+
+    function restoreSession() {
+      const saved = loadJson(STORAGE_KEYS.session, null);
+      if (!saved || saved.date !== getTodayKey()) return false;
+
+      if (["focus", "short", "long"].includes(saved.mode)) {
+        mode = saved.mode;
+      }
+      if (Number.isFinite(saved.completedInCycle)) {
+        completedInCycle = Math.max(0, Math.min(config.cyclesBeforeLong - 1, Math.floor(saved.completedInCycle)));
+      }
+      totalDurationSec = getModeDurationSec(mode);
+
+      if (saved.isRunning && Number.isFinite(saved.endTimestamp)) {
+        const diff = (saved.endTimestamp - Date.now()) / 1000;
+        if (diff > 1) {
+          remainingSec = Math.min(totalDurationSec, diff);
+          return true; // should resume running
+        }
+        // Expired while tab was closed: keep cycle progress, reset current phase cleanly
+        remainingSec = totalDurationSec;
+        return false;
+      }
+
+      if (Number.isFinite(saved.remainingSec) && saved.remainingSec > 0) {
+        remainingSec = Math.min(totalDurationSec, saved.remainingSec);
+      } else {
+        remainingSec = totalDurationSec;
+      }
+      return false;
+    }
+
     function pauseTimer() {
       if (!isRunning) return;
       isRunning = false;
@@ -482,6 +534,7 @@
         remainingSec = Math.max(0, (endTimestamp - Date.now()) / 1000);
       }
       endTimestamp = null;
+      saveSession();
       updateTimerUI();
     }
 
@@ -492,6 +545,7 @@
       }
       isRunning = true;
       endTimestamp = Date.now() + remainingSec * 1000;
+      saveSession();
       updateTimerUI();
 
       stopInterval();
@@ -514,6 +568,7 @@
       mode = newMode;
       totalDurationSec = getModeDurationSec(mode);
       remainingSec = totalDurationSec;
+      saveSession();
       updateTimerUI();
       if (shouldAutoStart) {
         startTimer();
@@ -961,8 +1016,14 @@
       }
     });
 
+    window.addEventListener("beforeunload", saveSession);
+
     // Initial render
+    const shouldResumeTimer = restoreSession();
     applyLanguage(detectInitialLang(), false);
+    if (shouldResumeTimer) {
+      startTimer();
+    }
     ranking.fetchRanking().then(({ entries, mode: rMode }) => renderRanking(entries, rMode));
     scene.start((bins) => radio.getSpectrum(bins));
   });
