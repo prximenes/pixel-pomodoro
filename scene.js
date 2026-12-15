@@ -491,8 +491,8 @@
           this.px(lx, drop, 2, 2, lightColors[idx]);
         }
 
-        // Mini pixel Christmas tree on right side of desk/wall
-        const tx = 145;
+        // Mini pixel Christmas tree on far left side of desk (clear of desk lamp on the right)
+        const tx = 1;
         const ty = 44;
         this.px(tx + 4, ty + 16, 3, 4, "#78350f"); // trunk
         this.px(tx, ty + 12, 11, 4, "#15803d");
@@ -614,17 +614,17 @@
       this.px(0, 69, 160, 3, p.deskEdge);
       this.px(0, 72, 160, 18, p.desk);
 
-      // Desk Lamp
-      this.px(138, 61, 10, 3, p.monitor);
-      this.px(142, 46, 2, 15, p.monitor);
-      this.px(133, 44, 11, 2, p.monitor);
-      this.px(129, 44, 8, 5, p.lamp);
+      // Desk Lamp (shifted right, clear of the desk clock)
+      this.px(147, 61, 10, 3, p.monitor);
+      this.px(151, 46, 2, 15, p.monitor);
+      this.px(142, 44, 11, 2, p.monitor);
+      this.px(138, 44, 8, 5, p.lamp);
       this.ctx.fillStyle = p.lampGlow;
       this.ctx.beginPath();
-      this.ctx.moveTo(129, 49);
-      this.ctx.lineTo(137, 49);
-      this.ctx.lineTo(148, 66);
-      this.ctx.lineTo(114, 66);
+      this.ctx.moveTo(138, 49);
+      this.ctx.lineTo(146, 49);
+      this.ctx.lineTo(157, 66);
+      this.ctx.lineTo(125, 66);
       this.ctx.closePath();
       this.ctx.fill();
 
