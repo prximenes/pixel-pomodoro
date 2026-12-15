@@ -245,12 +245,13 @@
         catY: 64,
         catVy: 0,
         onGround: true,
-        speed: 68,
+        speed: 64,
+        elapsed: 0,
         distance: 0,
         score: 0,
         hiScore: savedHi,
         scrollX: 0,
-        spawnTimer: 1.0,
+        spawnTimer: 1.2,
         obstacles: [],
       };
 
@@ -297,11 +298,12 @@
       this.game.catY = this.game.groundY;
       this.game.catVy = 0;
       this.game.onGround = true;
-      this.game.speed = 68;
+      this.game.speed = 64;
+      this.game.elapsed = 0;
       this.game.distance = 0;
       this.game.score = 0;
       this.game.scrollX = 0;
-      this.game.spawnTimer = 0.9;
+      this.game.spawnTimer = 1.1;
       this.game.obstacles = [];
     }
 
@@ -758,8 +760,10 @@
         g.onGround = true;
       }
 
-      // Faster progressive speed & score
-      g.speed = Math.min(182, 78 + g.score * 0.24);
+      // Smooth 5-minute (300s) gradual difficulty progression
+      g.elapsed += dt;
+      const progress = Math.min(1, g.elapsed / 300); // 0.0 at 0:00 -> 1.0 at 5:00
+      g.speed = 64 + progress * 92; // 64 px/s -> 156 px/s over 5 minutes
       g.distance += g.speed * dt;
       g.score = Math.floor(g.distance / 6);
       g.scrollX = (g.scrollX + g.speed * dt) % 16;
@@ -768,7 +772,7 @@
         g.hiScore = g.score;
       }
 
-      // Spawn obstacles with progressive difficulty
+      // Spawn obstacles gradually unlocked across the 5-minute break
       g.spawnTimer -= dt;
       if (g.spawnTimer <= 0) {
         const types = this.state.theme === "christmas"
@@ -783,23 +787,23 @@
               { kind: "plant", w: 7, h: 10, yOff: 0 },
             ];
 
-        // Unlock taller stack after 40 pts
-        if (g.score >= 40) {
+        // 0:45+ -> unlock taller 3-book stack
+        if (g.elapsed >= 45) {
           types.push({ kind: "tall_books", w: 10, h: 13, yOff: 0 });
         }
-        // Unlock double obstacle cluster after 75 pts
-        if (g.score >= 75) {
+        // 1:45+ -> unlock double desk obstacle cluster
+        if (g.elapsed >= 105) {
           types.push({ kind: "double", w: 16, h: 9, yOff: 0 });
         }
-        // Unlock flying paper plane after 110 pts (high = run under, low = jump!)
-        if (g.score >= 110) {
+        // 2:45+ -> unlock flying paper airplane (high = run under, low = jump)
+        if (g.elapsed >= 165) {
           const highFly = Math.random() < 0.55;
           types.push({
             kind: "plane",
             w: 11,
             h: 5,
             yOff: highFly ? 15 : 6,
-            extraSpeed: 18,
+            extraSpeed: 12,
           });
         }
 
@@ -813,9 +817,9 @@
           kind: chosen.kind,
         });
 
-        // Tighter spacing as score climbs (always leaves fair landing room)
-        const minGap = Math.max(0.46, 1.15 - g.score * 0.0028);
-        const maxExtra = Math.max(0.28, 0.62 - g.score * 0.0012);
+        // Smoothly tighten spacing across the 5 minutes (1.45s -> 0.60s)
+        const minGap = 1.45 - progress * 0.85;
+        const maxExtra = 0.80 - progress * 0.48;
         g.spawnTimer = minGap + Math.random() * maxExtra;
       }
 
